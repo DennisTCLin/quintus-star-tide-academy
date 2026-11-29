@@ -1,7 +1,7 @@
 import type { LearningState } from './learning-engine';
 import { questionById, type Course, type Grade, type LearningQuestion } from './learning';
-import { topicForQuestion } from './adaptive-catalog';
-import { availableLearningTopics, independentSuccess, learningReadiness, mappedQuestion, nanyiExamReady, needsAssessment, schoolExposure } from './adaptive-learning';
+import { topicForQuestion, topicsFor, TOPIC_BY_ID, type LearningTopic } from './adaptive-catalog';
+import { availableLearningTopics, independentSuccess, learningReadiness, mappedQuestion, progressiveQuestionReady, needsAssessment, schoolExposure } from './adaptive-learning';
 import { transferSignature } from './adaptive-transfer';
 
 /** Plan only reviewed, source-compatible items. The server replans the unanswered
@@ -9,7 +9,7 @@ import { transferSignature } from './adaptive-transfer';
  * A probe is not a claim about what a school has taught. */
 export function pilotQuestions(s: LearningState, grade: Grade, course: Course, day: string,
   count: number, excluded: string[] = [], preferred?: string, stay = false, seekGap = false) {
-  const topics = availableLearningTopics(s, grade, course), ready = learningReadiness(s).topics;
+  const topics = availableLearningTopics(s, grade, course), readiness = learningReadiness(s), ready = readiness.topics;
   const gap=seekGap?needsAssessment(s,grade,course):undefined;
   const d = Date.parse(day + 'T00:00:00Z') / 86400000;
   const recent = new Map<string, number>();
@@ -21,20 +21,34 @@ export function pilotQuestions(s: LearningState, grade: Grade, course: Course, d
   // Continue an unfinished concept; after two distinct independent examples try
   // its reviewed next step, then another unassessed concept. Due gaps come first
   // when starting a fresh group, not on every turn (which would oscillate).
-  const rankTopic = (id: string, prerequisite?: string) =>
-    id === preferred && (stay || !ready.has(id)) ? 0 : preferred !== undefined && prerequisite === preferred ? 1 :
-      !preferred && recent.has(id) ? 0 : !ready.has(id) ? 2 : id === preferred ? 3 : 4;
   const prioritizedExam = (id: string) => {
-    const examId=topics.find(t=>t.id===id)?.nanyiPilot?.exam, q=examId&&questionById(examId);
-    return !!q&&!excluded.includes(q.id)&&!s.study?.entries[q.id]&&nanyiExamReady(s,q);
+    return topics.find(t=>t.id===id)?.questions.some(id=>{
+      if(!id.startsWith('n1-')&&!excluded.includes(id)&&!s.study?.entries[id]){
+        const q=questionById(id);
+        return !!q?.examSources?.length&&mappedQuestion(s,q,grade,course)&&progressiveQuestionReady(s,q,readiness);
+      }
+      return false;
+    });
   };
-  const pilotRank = (id:string) => {
-    const topic=topics.find(t=>t.id===id);
-    if(id===preferred)return prioritizedExam(id)||stay||!ready.has(id)?0:3;
-    if(!topic?.nanyiPilot)return 4;
-    return schoolExposure(s,id)==='taught'?1:2;
+  const examPending = !!preferred && prioritizedExam(preferred);
+  const rankTopic = (id: string, prerequisite?: string) =>
+    id === preferred && (examPending || stay || !ready.has(id)) ? 0 : preferred !== undefined && prerequisite === preferred ? 1 :
+      !preferred && recent.has(id) ? 0 : !ready.has(id) ? 2 : id === preferred ? 3 : 4;
+  const neededFoundations=new Set<string>();
+  for(const topic of topicsFor(grade,course)){
+    if(!topic.nanyiPilot||schoolExposure(s,topic.id)!=='taught')continue;
+    for(let key=topic.prerequisite;key;key=TOPIC_BY_ID[key].prerequisite){
+      if(schoolExposure(s,key)==='not-yet')break;
+      if(!ready.has(key)&&!readiness.certifiedTopics.has(key))neededFoundations.add(key);
+    }
+  }
+  const pilotRank = ({id,nanyiPilot}:LearningTopic) => {
+    if(id===preferred)return examPending||stay||!ready.has(id)?0:3;
+    if(!nanyiPilot)return 5;
+    if(schoolExposure(s,id)==='taught')return 1;
+    return neededFoundations.has(id)?2:4;
   };
-  if(topics.some(t=>t.nanyiPilot))topics.sort((a,b)=>pilotRank(a.id)-pilotRank(b.id)||rankTopic(a.id,a.prerequisite)-rankTopic(b.id,b.prerequisite));
+  if(topics.some(t=>t.nanyiPilot))topics.sort((a,b)=>pilotRank(a)-pilotRank(b)||rankTopic(a.id,a.prerequisite)-rankTopic(b.id,b.prerequisite));
   else topics.sort((a, b) => rankTopic(a.id, a.prerequisite) - rankTopic(b.id, b.prerequisite));
   const used = new Set(excluded), families = new Set(excluded.map(id => questionById(id)?.sourceFamily ?? id));
   const chosen: string[] = [];
@@ -43,12 +57,12 @@ export function pilotQuestions(s: LearningState, grade: Grade, course: Course, d
       const e = s.study?.entries[q.id], a = s.adaptive?.evidence[q.id];
       if (s.adaptive?.examples[q.id] === day || a?.day === day && (!a.correct || a.assisted || a.taughtExample)) return 5;
       if (e && e.due <= d) return 0;
-      if (q.id===t.nanyiPilot?.exam&&!e) return 0;
+      if (q.examSources?.length&&!e) return 1;
       if (e?.needsPractice || a && !a.correct) return 1;
       return independentSuccess(s, q) ? 3 : 2;
     };
     const candidates = t.questions.map(questionById).filter((q): q is LearningQuestion => {
-      if (!mappedQuestion(s, q, grade, course) || !nanyiExamReady(s,q) || gap&&!gap(q) || used.has(q.id) || families.has(q.sourceFamily ?? q.id)) return false;
+      if (!mappedQuestion(s, q, grade, course) || !progressiveQuestionReady(s,q,readiness) || gap&&!gap(q) || used.has(q.id) || families.has(q.sourceFamily ?? q.id)) return false;
       const e = s.study?.entries[q.id];
       return !e || e.last < d || e.retryAfter <= (s.study?.sequence ?? 0) + 1;
     }).sort((a, b) => rank(a) - rank(b) ||

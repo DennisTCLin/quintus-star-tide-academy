@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 import { newFamily, validateFamily } from '../adventure';
-import { challengeEligible, reportSchoolExposure } from '../adaptive-learning';
-import { topicForQuestion } from '../adaptive-catalog';
+import { challengeCandidates, challengeEligible, enableAdaptive, observeAdaptive, progressiveQuestionReady, reportSchoolExposure } from '../adaptive-learning';
+import { TOPIC_BY_ID, topicForQuestion } from '../adaptive-catalog';
 import { pilotQuestions } from '../adaptive-pilot';
 import { questionById } from '../learning';
 import { freshLearning } from '../learning-engine';
-import { answerStudy, learningLesson, nextStudy, pauseStudy, publicLearningLesson, startStudy, studyDay, studySummary, updateLearningProgress } from '../study-review';
+import { answerStudy, learningLesson, nextStudy, pauseStudy, publicLearningLesson, startLearning, startStudy, studyDay, studySummary, updateLearningProgress } from '../study-review';
 import { NANYI_FOUR_TOPICS } from '../nanyi-four-pilot';
 
 const today = '2026-11-29', tomorrow = '2026-11-30';
@@ -85,11 +85,106 @@ it('round-trips the active example and preserves rewards, prior records and ever
   pauseStudy(s,'resume-example');
   startStudy(s,4,today,'new-start-id','learn','math');
   expect(family).toEqual(before);
+  expect(NANYI_FOUR_TOPICS.map(t=>Number(t.exam.split('-i').at(-1))).sort((a,b)=>a-b)).toEqual([1,2,3,5,8,9,10,11,12,13,14]);
   for (const t of NANYI_FOUR_TOPICS) {
     expect(t.practice).toHaveLength(4);
     expect(new Set([t.example,t.exam,...t.practice]).size).toBe(6);
     expect(questionById(t.exam)?.examSources?.[0].id).toBe('g4m20003314');
   }
+});
+
+it('routes from percentage-place basics to regrouping and withdraws dependent items if school progress is corrected', () => {
+  const state=freshLearning();
+  state.school='dunhua';
+  const hundredths=TOPIC_BY_ID['4:math:nanyi-decimal-hundredths'];
+  const compose=TOPIC_BY_ID['4:math:nanyi-decimal-compose'];
+  reportSchoolExposure(state,4,compose.id,'taught',today);
+  expect(()=>startStudy(state,4,today,'first-decimals','learn','math')).not.toThrow();
+  expect(current(state).topic).toBe(hundredths.id);
+  pauseStudy(state,'first-decimals',true,today);
+  for(const id of hundredths.questions.slice(0,2))observeAdaptive(state,questionById(id)!,true,false,today);
+  startStudy(state,4,today,'regrouping','learn','math');
+  const round=current(state);
+  expect(round.topic).toBe(compose.id);
+  expect(publicLearningLesson(state)?.example?.id).toBe(compose.nanyiPilot!.example);
+  learningLesson(state,round.id,0,today,true);
+  for(let i=0;i<2;i++){
+    answerStudy(state,4,round.id,i,questionById(round.questions[i])!.answer,today);
+    nextStudy(state,round.id,i,today);
+  }
+  expect(round.questions[2]).toBe(compose.nanyiPilot!.exam);
+  updateLearningProgress(state,4,hundredths.id,'not-yet',today);
+  expect(round.answers).toEqual([true,true]);
+  expect(round.questions.slice(2).every(id=>topicForQuestion(id)?.id!==compose.id)).toBe(true);
+  expect(challengeCandidates(state,4,'math').every(q=>topicForQuestion(q)?.id!==compose.id)).toBe(true);
+});
+
+it('resumes a saved guided session without presenting a newly blocked dependency', () => {
+  const state=freshLearning();
+  state.school='dunhua';
+  const parent='4:math:nanyi-operation-parentheses', dependent=TOPIC_BY_ID['4:math:nanyi-subtract-then-divide'];
+  reportSchoolExposure(state,4,dependent.id,'taught',today);
+  for(const id of TOPIC_BY_ID[parent].questions.slice(0,2))observeAdaptive(state,questionById(id)!,true,false,today);
+  startStudy(state,4,today,'sharing','learn','math');
+  const round=current(state);
+  expect(round.topic).toBe(dependent.id);
+  learningLesson(state,round.id,0,today,true);
+  answerStudy(state,4,round.id,0,questionById(round.questions[0])!.answer,today);
+  nextStudy(state,round.id,0,today);
+  pauseStudy(state,round.id);
+  reportSchoolExposure(state,4,parent,'not-yet',today);
+  const previousId=round.questions[0];
+  startStudy(state,4,today,'resume-sharing','learn','math');
+  expect(current(state)).toMatchObject({id:round.id,questions:expect.arrayContaining([previousId]),answers:[true],index:1});
+  expect(current(state).topic).not.toBe(dependent.id);
+});
+
+it.each([
+  [1,'xingan','1:math:add-1','r6-g1m-20000588-iv3'],
+  [2,'yongchun','2:math:mul-2','f2-20003916-i11-5'],
+] as const)('keeps grade %s exams behind independent foundation practice', (grade,school,topicId,examId)=>{
+  const state=freshLearning(), definition=TOPIC_BY_ID[topicId], exact=questionById(examId)!;
+  state.school=school;
+  enableAdaptive(state);
+  const sources=definition.questions.map(id=>questionById(id)!).filter(q=>!q.examSources);
+  if(definition.prerequisite){
+    for(const id of TOPIC_BY_ID[definition.prerequisite].questions.slice(0,2))observeAdaptive(state,questionById(id)!,true,false,today);
+  }
+  expect(pilotQuestions(state,grade,'math',today,6,[],topicId).every(id=>!questionById(id)?.examSources)).toBe(true);
+  observeAdaptive(state,sources[0],true,false,today);
+  observeAdaptive(state,sources[1],true,true,today);
+  expect(progressiveQuestionReady(state,exact)).toBe(false);
+  observeAdaptive(state,sources[2],true,false,today);
+  expect(progressiveQuestionReady(state,exact)).toBe(true);
+  expect(pilotQuestions(state,grade,'math',today,6,[],topicId).some(id=>questionById(id)?.examSources)).toBe(true);
+  expect(challengeEligible(state,exact,grade,'math')).toBe(false);
+  reportSchoolExposure(state,grade,topicId,'not-yet',today);
+  expect(progressiveQuestionReady(state,exact)).toBe(false);
+});
+
+it('replaces a lower-grade paper already on screen after a school progress correction', ()=>{
+  const state=freshLearning(), topicId='1:math:add-1';
+  state.school='xingan';
+  enableAdaptive(state);
+  for(const id of TOPIC_BY_ID[topicId].questions.slice(0,2))observeAdaptive(state,questionById(id)!,true,false,today);
+  startLearning(state,1,today,'junior-check','math',topicId);
+  expect(publicLearningLesson(state)?.stage).toBe('exam');
+  const round=current(state);
+  updateLearningProgress(state,1,topicId,'not-yet',today);
+  expect(current(state)).toBe(round);
+  expect(publicLearningLesson(state)?.stage).not.toBe('exam');
+  expect(round.questions.every(id=>!questionById(id)?.examSources)).toBe(true);
+});
+
+it('offers the same introductory example again if the child leaves before trying a question', ()=>{
+  const state=freshLearning();
+  state.school='dunhua';
+  startStudy(state,4,today,'early-exit','learn','math');
+  const sample=publicLearningLesson(state)?.example?.id;
+  expect(sample).toBe('ny4-fraction-kind-0');
+  pauseStudy(state,'early-exit',true,today);
+  startStudy(state,4,today,'try-again','learn','math');
+  expect(publicLearningLesson(state)?.example?.id).toBe(sample);
 });
 
 it('starts with the school’s taught decimal concept and keeps next-day retrieval eligible', () => {

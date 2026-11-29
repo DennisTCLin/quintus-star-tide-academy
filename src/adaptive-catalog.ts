@@ -89,9 +89,9 @@ for(const [id,questions] of Object.entries(examLinks)){
  const t=LEARNING_TOPICS.find(t=>t.id===id)!;
  for(const qid of questions){const q=questionById(qid);if(!q||q.grade!==t.grade||q.course!==t.course||!q.examSources)throw Error('Invalid reviewed concept link '+qid);t.questions.push(qid);}
 }
-for (const {key,title,lesson,example,practice,exam} of NANYI_FOUR_TOPICS) {
+for (const {key,title,lesson,example,practice,exam,prerequisite} of NANYI_FOUR_TOPICS) {
   LEARNING_TOPICS.push({id:`4:math:${key}`,grade:4,course:'math',title,lesson,questions:[...practice,exam],
-    nanyiPilot:{example,exam}});
+    prerequisite,nanyiPilot:{example,exam}});
 }
 export const TOPIC_BY_ID = Object.fromEntries(LEARNING_TOPICS.map(t=>[t.id,t]));
 const QUESTION_TOPIC = new Map<string,LearningTopic>();

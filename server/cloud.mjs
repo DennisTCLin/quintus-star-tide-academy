@@ -26,7 +26,7 @@ import { backfillPresenceHistory, hasAdventureHistory, recordPlayerSeen } from "
 import { readPlayerCollections } from "./player-collections.mjs";
 import { ensurePlayerFriendships, connectedPlayerFriends } from "./player-friends.mjs";
 import {
-  TOPIC_BY_ID, enableAdaptive, challengeEligible, adaptiveSummary, updateLearningProgress, nanyiExamReady, observeAdaptive, LearningPreparationNeeded, startLearning, learningScope, learningLesson, publicLearningLesson, adaptRun, adaptCapture, reportIslandScope,
+  TOPIC_BY_ID, enableAdaptive, challengeEligible, adaptiveSummary, updateLearningProgress, progressiveQuestionReady, observeAdaptive, LearningPreparationNeeded, startLearning, learningScope, learningLesson, publicLearningLesson, adaptRun, adaptCapture, reportIslandScope,
   ACTIVITIES,
   startIsland, answerIsland, finishIsland, quitIsland, helpIsland, publicIslandRun,
   territoryTransition,
@@ -102,7 +102,7 @@ function publicState(row, user, csrf) {
     if (study) {
       const source = questionById(study.questions[study.index]);
       const { answer, explanation, target, ...question } = source;
-      if((study.mode!=='learn'||study.phase==='answer')&&(study.settled||nanyiExamReady(p.learning,source)))studyQuestions[player.id] = { ...question, ...(study.settled ? { answer, explanation, target } : {}) };
+      if((study.mode!=='learn'||study.phase==='answer')&&(study.settled||progressiveQuestionReady(p.learning,source)))studyQuestions[player.id] = { ...question, ...(study.settled ? { answer, explanation, target } : {}) };
       study.questions = study.questions.map((id, index) => index === study.index ? id : "");
     }
     for(const captureRun of [r,p.mathIsland?.run]) {

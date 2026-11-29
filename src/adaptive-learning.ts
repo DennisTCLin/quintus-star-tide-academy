@@ -44,12 +44,34 @@ export function mappedQuestion(s:LearningState,q:LearningQuestion|undefined,grad
  return !!q&&!q.retired&&q.grade===grade&&(!course||q.course===course)&&!!topic
    &&(!topic.nanyiPilot||coursePublisher(s.school,grade,topic.course)==='南一')&&examEvidenceMatches(s.school,q);
 }
-export function nanyiExamReady(s:LearningState,q:LearningQuestion) {
+function guidedTopicOpen(s:LearningState,topic:(typeof TOPIC_BY_ID)[string],readiness?:ReturnType<typeof learningReadiness>) {
+ if(schoolExposure(s,topic.id)==='not-yet')return false;
+ if(!topic.prerequisite)return true;
+ const ready=readiness??learningReadiness(s);
+ // Once demonstrated, a prerequisite can be reviewed without relocking a later
+ // topic after one slip. A school progress correction still takes effect at once.
+ for(let key:string|undefined=topic.prerequisite;key;key=TOPIC_BY_ID[key].prerequisite){
+  if(schoolExposure(s,key)==='not-yet'||!ready.topics.has(key)&&!ready.certifiedTopics.has(key))return false;
+ }
+ return true;
+}
+export function progressiveQuestionReady(s:LearningState,q:LearningQuestion,ready?:ReturnType<typeof learningReadiness>) {
  const topic=topicForQuestion(q);
- if(!topic?.nanyiPilot||q.id!==topic.nanyiPilot.exam)return true;
- if(schoolExposure(s,topic.id)!=='taught')return false;
- return topic.questions.filter(id=>id!==q.id).map(questionById)
-   .filter((practice):practice is LearningQuestion=>mappedQuestion(s,practice,q.grade)&&independentSuccess(s,practice)).length>=2;
+ if(!topic)return true;
+ const exam=!!q.examSources?.length;
+ if((topic.nanyiPilot&&coursePublisher(s.school,q.grade,topic.course)!=='南一')||(exam&&!examEvidenceMatches(s.school,q)))return false;
+ if((topic.nanyiPilot||exam)&&!guidedTopicOpen(s,topic,ready))return false;
+ if(!exam)return true;
+ if(topic.nanyiPilot&&schoolExposure(s,topic.id)!=='taught')return false;
+ const practiceFamilies=new Set<string>();
+ // Inspect demonstrated items only; some generated topics have thousands of variants.
+ for(const id of new Set([...Object.keys(s.adaptive?.evidence??{}),...Object.keys(s.study?.entries??{})])){
+  const practice=questionById(id);
+  if(!practice||practice.examSources?.length||topicForQuestion(practice)!==topic||!independentSuccess(s,practice))continue;
+  practiceFamilies.add(practice.sourceFamily??practice.id);
+  if(practiceFamilies.size>=2)return true;
+ }
+ return false;
 }
 export function independentSuccess(s:LearningState,q:LearningQuestion) {
  const session=s.study?.session;if(session?.mode==='learn'&&session.phase==='lesson'&&session.questions[session.index]===q.id)return false;
@@ -64,7 +86,8 @@ export function independentSuccess(s:LearningState,q:LearningQuestion) {
 export function reviewEligible(s:LearningState,q:LearningQuestion|undefined,grade:Grade,course?:Course):q is LearningQuestion {
  if(!q||q.retired||q.grade!==grade||course&&q.course!==course||!examEvidenceMatches(s.school,q))return false;
  const topic=topicForQuestion(q);
- if(topic?.nanyiPilot&&(!mappedQuestion(s,q,grade,course)||schoolExposure(s,topic.id)==='not-yet'||!nanyiExamReady(s,q)))return false;
+ if(topic?.nanyiPilot&&!mappedQuestion(s,q,grade,course))return false;
+ if(topic&&!progressiveQuestionReady(s,q))return false;
  if(topic&&mappedQuestion(s,q,grade,course))return true;
  const prior=s.study?.entries[q.id];
  const trustedHistory=!s.adaptive?.ignoreLegacyEvidence&&!!prior&&prior.correct>0&&prior.independent>0;
@@ -76,12 +99,12 @@ export function learningReadiness(s:LearningState) {
  // facts. Transfer to UNSEEN items still needs two currently sound examples.
  for(const id of new Set([...Object.keys(s.adaptive?.reviewKnown??{}),...(!s.adaptive?.ignoreLegacyEvidence?Object.keys(s.study?.entries??{}):[])])){
   const q=questionById(id),t=q&&topicForQuestion(q),e=s.study?.entries[id];
-  if(!q||!t||!mappedQuestion(s,q,q.grade)||!(s.adaptive?.reviewKnown?.[id]||e&&e.correct>0&&e.independent>0))continue;
+  if(!q||!t||t.nanyiPilot&&q.examSources?.length||!mappedQuestion(s,q,q.grade)||!(s.adaptive?.reviewKnown?.[id]||e&&e.correct>0&&e.independent>0))continue;
   const families=certifiedFamilies.get(t.id)??new Set<string>();families.add(q.sourceFamily??q.id);certifiedFamilies.set(t.id,families);
  }
  for(const id of new Set([...Object.keys(s.adaptive?.evidence??{}),...Object.keys(s.study?.entries??{})])) {
   const q=questionById(id),t=q&&topicForQuestion(q);
-  if(!q||!t||!mappedQuestion(s,q,q.grade)||!independentSuccess(s,q))continue;
+  if(!q||!t||t.nanyiPilot&&q.examSources?.length||!mappedQuestion(s,q,q.grade)||!independentSuccess(s,q))continue;
   const family=q.sourceFamily??q.id;
   const add=(map:Map<string,Set<string>>,key:string)=>{const set=map.get(key)??new Set<string>();set.add(family);map.set(key,set);};
   add(topicFamilies,t.id);const sig=transferSignature(q);if(sig)add(templateFamilies,sig);
@@ -91,7 +114,7 @@ export function learningReadiness(s:LearningState) {
 function eligibleWith(s:LearningState,q:LearningQuestion|undefined,grade:Grade,course:Course|undefined,ready:ReturnType<typeof learningReadiness>):q is LearningQuestion {
  if(!mappedQuestion(s,q,grade,course))return false;
  const t=topicForQuestion(q)!;
- if(t.nanyiPilot&&(schoolExposure(s,t.id)==='not-yet'||!nanyiExamReady(s,q)))return false;
+ if(!progressiveQuestionReady(s,q,ready))return false;
  if(independentSuccess(s,q))return ready.topics.has(t.id)||ready.certifiedTopics.has(t.id);
  // A failed, assisted or exposed item must be relearned independently. A
  // neighbouring template cannot erase its own contrary learning evidence.
@@ -145,8 +168,8 @@ export function adaptiveSummary(s:LearningState,grade:Grade) {
 }
 /** School reports remain historical claims; demonstrated ability selects the route. */
 export function availableLearningTopics(s:LearningState,grade:Grade,course?:Course) {
- const ready=learningReadiness(s).topics;
- return topicsFor(grade,course).filter(t=>(!t.nanyiPilot||schoolExposure(s,t.id)!=='not-yet')&&(!t.prerequisite||ready.has(t.prerequisite))&&t.questions.some(id=>mappedQuestion(s,questionById(id),grade,course)));
+ const ready=learningReadiness(s);
+ return topicsFor(grade,course).filter(t=>(t.nanyiPilot?guidedTopicOpen(s,t,ready):!t.prerequisite||ready.topics.has(t.prerequisite))&&t.questions.some(id=>mappedQuestion(s,questionById(id),grade,course)));
 }
 export function chooseLearningTopic(s:LearningState,grade:Grade,course?:Course,requested?:string) {
  const available=availableLearningTopics(s,grade,course), ready=learningReadiness(s).topics;

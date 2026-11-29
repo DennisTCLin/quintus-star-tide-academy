@@ -1,6 +1,6 @@
 import { pilotQuestions, pilotExample } from './adaptive-pilot';
 import {teachingExample} from './adaptive-teaching';
-import { scopeKey, enableAdaptive, hasChallengeCapacity, chooseLearningTopic, independentSuccess, reviewEligible, mappedQuestion, nanyiExamReady, challengeEligible, observeAdaptive, reportSchoolExposure, schoolExposure, showExample } from './adaptive-learning';
+import { scopeKey, enableAdaptive, hasChallengeCapacity, chooseLearningTopic, independentSuccess, reviewEligible, mappedQuestion, progressiveQuestionReady, challengeEligible, observeAdaptive, reportSchoolExposure, schoolExposure, showExample } from './adaptive-learning';
 import { TOPIC_BY_ID, topicForQuestion } from './adaptive-catalog';
 import type { LearningState } from './learning-engine';
 import { questionById, questionCapacity, type LearningQuestion, type Grade, type Course } from './learning';
@@ -118,13 +118,15 @@ export function studySummary(s: LearningState, grade: Grade, day: string) {
   const d = studyDay(day);
   // Historical assessment totals remain visible even when an item is held from play.
   const entries = Object.entries(s.study?.entries ?? {}).filter(([id]) => {const q=questionById(id);return q?.grade===grade;});
-  const held=entries.filter(([id])=>!compatible(s,grade,questionById(id))).length;
   const skills: Record<string, { skill: string; course: Course; attempts: number; correct: number; assisted: number }> = {};
-  let attempts = 0, independent = 0, correct = 0, crossDay = 0, due = 0, mistakes = 0;
+  let held = 0, attempts = 0, independent = 0, correct = 0, crossDay = 0, due = 0, mistakes = 0;
   for (const [id, e] of entries) {
     const q = questionById(id)!;
     attempts += e.attempts; independent += e.independent; correct += e.correct; crossDay += e.crossDay;
-    if (e.due <= d) due++; if (e.needsPractice) mistakes++;
+    if (compatible(s,grade,q)) {
+      if (e.due <= d) due++;
+      if (e.needsPractice) mistakes++;
+    } else held++;
     const key = q.skill ?? q.course;
     const k = skills[key] ??= { skill: key, course: q.course, attempts: 0, correct: 0, assisted: 0 };
     k.attempts += e.independent; k.correct += e.correct; k.assisted += e.attempts - e.independent;
@@ -139,10 +141,7 @@ export function startStudy(s: LearningState, grade: Grade, day: string, id: stri
   need(course === undefined || COURSES[grade].some(c => c.id === course), '找不到這個科目');
   const study = s.study ??= fresh(), d = studyDay(day);
   if(mode==='learn')return startLearning(s,grade,day,id,course);
-  if (study.session && study.session.status !== 'complete') {
-    need(study.session.questions.slice(study.session.index + Number(study.session.settled)).every(id => compatible(s, grade, questionById(id), study.session!.course, true)), '學校版本已更新，請結束這組複習後重新選擇');
-    study.session.status = 'active'; return true;
-  }
+  if (study.session && study.session.status !== 'complete' && resumeStudy(s,grade,day)) return true;
   const candidates = knownIds(s).filter(id => compatible(s, grade, questionById(id), course));
   const rank = (id: string) => { const e = study.entries[id]; return !e ? 2 : e.needsPractice ? 0 : e.due <= d ? 1 : 3; };
   candidates.sort((a, b) => rank(a) - rank(b) || (study.entries[a]?.order ?? -1) - (study.entries[b]?.order ?? -1) || a.localeCompare(b));
@@ -170,7 +169,7 @@ function active(s: LearningState, id: string, index: number) {
 }
 export function answerStudy(s: LearningState, grade: Grade, id: string, index: number, choice: number, day: string) {
   const r = active(s, id, index), q = questionById(r.questions[index])!;
-  need(!r.settled && (r.mode==='learn' ? r.phase==='answer'&&mappedQuestion(s,q,grade,r.course)&&nanyiExamReady(s,q) : compatible(s, grade, q, r.course, true)) && nat(choice, q.options.length - 1), '這題已作答或題目已更新');
+  need(!r.settled && (r.mode==='learn' ? r.phase==='answer'&&mappedQuestion(s,q,grade,r.course)&&progressiveQuestionReady(s,q) : compatible(s, grade, q, r.course, true)) && nat(choice, q.options.length - 1), '這題已作答或題目已更新');
   const entry = s.study!.entries[q.id];
   need(!entry || entry.last < studyDay(day) || entry.retryAfter <= s.study!.sequence + 1, "這題剛練過，請先完成另外兩題或明天再試；也可以結束這組重新選擇。");
   const correct = choice === q.answer;
@@ -181,7 +180,7 @@ export function answerStudy(s: LearningState, grade: Grade, id: string, index: n
   if (r.mode!=='learn' && (!correct || r.assisted) && index + 3 < r.questions.length && !r.questions.slice(index + 1).includes(q.id)) {
     r.questions[index + 3] = q.id; if (!r.retries.includes(index + 3)) r.retries.push(index + 3);
   }
-  if(r.mode!=='learn')pruneReview(s,r,id=>!nanyiExamReady(s,questionById(id)!));
+  if(r.mode!=='learn'&&s.adaptive)pruneReview(s,r,id=>!progressiveQuestionReady(s,questionById(id)!));
   // Three probes are enough when six safe battle items are already available.
   // Only the unasked suffix is removed; the actual battle still has six items.
   if(r.pilot===1 && !topicForQuestion(q)?.nanyiPilot && index>=2 && correct && !r.assisted && hasChallengeCapacity(s,grade,r.course!))r.questions.length=index+1;
@@ -204,6 +203,7 @@ export function nextStudy(s: LearningState, id: string, index: number, day?:stri
   r.index++; r.settled=false; r.assisted=false;
   if(r.pilot===1){r.topic=topicForQuestion(r.questions[r.index])!.id;r.example=r.questions[r.index];r.phase='answer';}
   const current=questionById(r.questions[r.index])!;
+  if(r.mode==='learn'&&!progressiveQuestionReady(s,current)){replaceUnansweredLearning(s,r,current.grade,today);return true;}
   if(teach||needsNanyiExample(s,current)){r.phase='lesson';prepareExample(s,r,today);}
   return true;
 }
@@ -212,7 +212,9 @@ export function hintStudy(s: LearningState, id: string, index: number) {
 }
 export function pauseStudy(s: LearningState, id: string, finish = false, day?:string) {
   const r = s.study?.session; need(r && r.id === id, '複習已更新，請確認同步');
-  if(r!.mode==='learn'&&r!.phase==='lesson')showExample(s,r!.pilot===1?r!.example!:r!.questions[r!.index],day??s.adaptive!.lastLearningDay!);
+  if(r!.mode==='learn'&&r!.phase==='lesson'&&!TOPIC_BY_ID[r!.topic!]?.nanyiPilot){
+    showExample(s,r!.pilot===1?r!.example!:r!.questions[r!.index],day??s.adaptive!.lastLearningDay!);
+  }
   if (finish) s.study!.session = null;
   else if (r!.status === 'active') r!.status = 'paused';
   return true;
@@ -221,7 +223,8 @@ export function pauseStudy(s: LearningState, id: string, finish = false, day?:st
 function prepareExample(s:LearningState,r:StudySession,day:string) {
  const q=questionById(r.questions[r.index])!;
  r.example=r.pilot===1?pilotExample(s,q,r.questions):q.id;
- showExample(s,r.example,day);
+ // The dedicated sample stays available until the child chooses to try a practice item.
+ if(r.pilot!==1||!topicForQuestion(q)?.nanyiPilot)showExample(s,r.example,day);
 }
 function needsNanyiExample(s: LearningState, question: LearningQuestion) {
  const topic=topicForQuestion(question);
@@ -232,14 +235,7 @@ function needsNanyiExample(s: LearningState, question: LearningQuestion) {
 export function startLearning(s:LearningState,grade:Grade,day:string,id:string,course?:Course,requested?:string,advance=false) {
  enableAdaptive(s);
  const study=s.study??=fresh();
- if(study.session&&study.session.status!=='complete'&&!requested){
-  const r=study.session;
-  need(r.questions.slice(r.index).every(id=>r.mode==='learn'?mappedQuestion(s,questionById(id),grade,r.course):compatible(s,grade,questionById(id),r.course,true)), '學校版本已更新，請結束這組後重新選擇。');
-  r.status='active';
-  // Resume legacy sessions without replacing their ID, questions or answers.
-  if(r.mode==='learn'&&r.phase==='scope')r.phase='answer';
-  return true;
- }
+ if(study.session&&study.session.status!=='complete'&&!requested&&resumeStudy(s,grade,day))return true;
  const topic=chooseLearningTopic(s,grade,course,requested);
  need(topic,'這個科目的內容準備中，先選其他島嶼。');
  const questions=pilotQuestions(s,grade,topic!.course,day,6,[],requested,false,advance);
@@ -265,28 +261,47 @@ function pruneReview(s: LearningState, r: StudySession, exclude: (id: string) =>
  if(r.settled&&r.index===r.questions.length-1)r.status='complete';
 }
 
+function resumeStudy(s:LearningState,grade:Grade,day:string) {
+ const r=s.study!.session!;
+ if(r.mode==='learn'){
+  if(!r.settled&&!progressiveQuestionReady(s,questionById(r.questions[r.index])!))replaceUnansweredLearning(s,r,grade,day);
+ }else if(s.adaptive){
+  pruneReview(s,r,id=>!progressiveQuestionReady(s,questionById(id)!));
+ }
+ if(!s.study!.session)return false;
+ if(r.status==='complete')return true;
+ need(r.questions.slice(r.index+Number(r.settled)).every(id=>r.mode==='learn'?mappedQuestion(s,questionById(id),grade,r.course):compatible(s,grade,questionById(id),r.course,true)), '學校版本已更新，請結束這組後重新選擇。');
+ r.status='active';
+ if(r.mode==='learn'&&r.phase==='scope')r.phase='answer';
+ return true;
+}
+
 /** Apply school progress without discarding earlier answers or changing the ledger. */
 export function updateLearningProgress(s:LearningState,grade:Grade,topic:string,state:'taught'|'not-yet',day:string) {
  reportSchoolExposure(s,grade,topic,state,day);
  const r=s.study?.session;
- if(state!=='not-yet'||!TOPIC_BY_ID[topic]?.nanyiPilot||!r||r.status==='complete')return true;
- if(r.mode!=='learn'){ pruneReview(s,r,id=>topicForQuestion(id)?.id===topic);return true; }
- if(r.pilot!==1||r.topic!==topic||r.settled)return true;
- const prefix=r.questions.slice(0,r.index), course=r.course!;
+ if(state!=='not-yet'||!r||r.status==='complete')return true;
+ if(r.mode!=='learn'){pruneReview(s,r,id=>!progressiveQuestionReady(s,questionById(id)!));return true;}
+ if(!r.settled&&!progressiveQuestionReady(s,questionById(r.questions[r.index])!))replaceUnansweredLearning(s,r,grade,day);
+ return true;
+}
+
+function replaceUnansweredLearning(s:LearningState,r:StudySession,grade:Grade,day:string) {
+ const prefix=r.questions.slice(0,r.index), course=questionById(r.questions[r.index])!.course;
  const replacement=pilotQuestions(s,grade,course,day,r.questions.length-prefix.length,prefix);
+ r.pilot=1;r.course=course;r.retries=[];
  if(!replacement.length){
    if(!prefix.length)s.study!.session=null;
    else {
      r.questions=prefix;r.index--;r.settled=true;r.status='complete';r.phase='answer';r.assisted=false;
      r.topic=topicForQuestion(r.questions[r.index])!.id;r.example=r.questions[r.index];
    }
-   return true;
+   return;
  }
  r.questions=[...prefix,...replacement];r.assisted=false;r.example=replacement[0];
  const current=questionById(replacement[0])!;
  r.topic=topicForQuestion(current)!.id;r.phase=needsNanyiExample(s,current)?'lesson':'answer';
  if(r.phase==='lesson')prepareExample(s,r,day);
- return true;
 }
 export function learningScope(s:LearningState,grade:Grade,id:string,state:'taught'|'not-yet'|'preview',day:string) {
  const r=active(s,id,0);need(r.mode==='learn'&&r.phase==='scope'&&['taught','not-yet','preview'].includes(state));
@@ -297,13 +312,17 @@ export function learningScope(s:LearningState,grade:Grade,id:string,state:'taugh
 }
 export function learningLesson(s:LearningState,id:string,index:number,day:string,done=false) {
  const r=active(s,id,index);need(r.mode==='learn'&&!r.settled&&r.phase!=='scope');
+ need(progressiveQuestionReady(s,questionById(r.questions[r.index])!),'學習範圍已更新，請依目前進度繼續。');
  if(done){need(r.phase==='lesson');showExample(s,r.pilot===1?r.example!:r.questions[r.index],day);r.phase='answer';if(!TOPIC_BY_ID[r.topic!].nanyiPilot||r.pilot!==1)r.assisted=true;}
  else {r.phase='lesson';if(TOPIC_BY_ID[r.topic!].nanyiPilot)r.assisted=true;prepareExample(s,r,day);}
  return true;
 }
 export function publicLearningLesson(s:LearningState) {
  const r=s.study?.session;if(r?.mode!=='learn')return;
+ if(!r.settled&&!progressiveQuestionReady(s,questionById(r.questions[r.index])!))return;
  const t=TOPIC_BY_ID[r.topic!],example=questionById(r.pilot===1?r.example!:r.questions[r.index])!;
- return {topic:t.id,title:t.title,lesson:t.lesson,challengeReady:r.status==='complete'&&hasChallengeCapacity(s,t.grade,t.course),exposure:schoolExposure(s,t.id)??'unknown',...(t.nanyiPilot?{stage:r.questions[r.index]===t.nanyiPilot.exam?'exam' as const:'practice' as const}:{}),
+ const exam=!!questionById(r.questions[r.index])?.examSources?.length;
+ const stage=exam?'exam' as const:t.nanyiPilot?'practice' as const:undefined;
+ return {topic:t.id,title:t.title,lesson:t.lesson,challengeReady:r.status==='complete'&&hasChallengeCapacity(s,t.grade,t.course),exposure:schoolExposure(s,t.id)??'unknown',...(stage?{stage}:{}),
   ...(r.phase==='lesson'?{example:teachingExample(example)}: {})};
 }
