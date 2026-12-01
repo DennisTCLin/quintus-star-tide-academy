@@ -31,6 +31,18 @@ describe('seasonal conquest geography', () => {
     expect(ensureSeason(s, now)).toBe(s);
     const next = ensureSeason(s, Date.UTC(2026, 11, 1)); expect(next.season).toBe('season-2026-12'); expect(next.energy).toBe(50); expect(next.tiles.every(t => !t.owner)).toBe(true);
   });
+  it('derives the initial season from the supplied timestamp at the Taipei month boundary', () => {
+    const boundary = Date.UTC(2026, 10, 30, 16);
+    expect(createConquest(undefined, boundary - 1)).toEqual(createConquest('season-2026-11', boundary - 1));
+    expect(createConquest(undefined, boundary)).toEqual(createConquest('season-2026-12', boundary));
+  });
+  it('respects an explicitly requested historical season even with a later timestamp', () => {
+    const historical = createConquest('season-2026-11', Date.UTC(2026, 10, 5));
+    const later = Date.UTC(2026, 11, 2);
+    const recreated = createConquest(historical.season, later);
+    expect(recreated).toMatchObject({ season: 'season-2026-11', updatedAt: later });
+    expect(recreated.tiles).toEqual(historical.tiles);
+  });
   it('generates integral guards and levels inside the specified ranges for 36 seasons', () => {
     for (let year = 2025; year <= 2027; year++) for (let month = 1; month <= 12; month++) for (const t of createConquest(`season-${year}-${String(month).padStart(2, '0')}`).tiles) {
       const base = 1 + Math.floor(t.distance / 2);
