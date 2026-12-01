@@ -135,8 +135,44 @@ const entries: Topic[] = [
   },
 ];
 
+const applications: Record<string, Row> = {
+  'fraction-kind': ['小晴說：「分母和分子一樣大，這個分數是真分數。」哪句能幫她改正？',
+    ['9/9 等於 1，屬於假分數','9/9 小於 1，屬於真分數','9/9 是帶分數，因為可以算出整數'], 0,
+    '分子等於分母時，分數等於 1。真分數小於 1，所以 9/9 是假分數。'],
+  'fraction-part': ['原先一盒有 12 張卡片。送給妹妹 3 張、弟弟 2 張，送掉的是原本一盒的幾分之幾？',
+    ['2/12','7/12','5/12'], 2,
+    '先算送掉 3＋2＝5 張。原本整盒有 12 張，所以送掉 5/12。'],
+  'fraction-near-one': ['三人從同一起點沿同一條直路往前走，分別走了 9/10、1 又 2/10、7/10 公里。路標在起點前方 1 公里處，誰離路標最近？',
+    ['走 7/10 公里的人','走 9/10 公里的人','走 1 又 2/10 公里的人'], 1,
+    '三個人離路標分別差 1/10、2/10、3/10 公里，走 9/10 公里的人最近。'],
+  'fraction-mixed-units': ['絲帶長 3 又 2/5 公尺。每份裁成 1/5 公尺，已用掉 4 份，還剩幾份？',
+    ['17 份','11 份','13 份'], 2,
+    '原本有 3×5＋2＝17 份，拿走 4 份還剩 17－4＝13 份。'],
+  'parity-addition': ['18 顆珠子和 25 顆珠子混在一起。再加哪一袋，才能把所有珠子兩顆一組分完？',
+    ['6 顆','9 顆','12 顆'], 1,
+    '18 加 25 得到 43，是奇數。再加一袋奇數顆才能湊成偶數，43＋9＝52。'],
+  'parity-multiplication': ['每袋的珠子都一樣多。哪種裝袋方法會讓總數是奇數？',
+    ['8 袋，每袋 7 顆','9 袋，每袋 6 顆','7 袋，每袋 5 顆'], 2,
+    '袋數和每袋的顆數要都是奇數，乘積才是奇數。7×5＝35。'],
+  'operation-parentheses': ['原來有 4 袋糖。先把袋數補到 5 袋，再加 3 袋。每袋有 6 顆糖，哪個算式能算出現在一共有幾顆糖？',
+    ['(5＋3)×6','4＋(5＋3)×6','5×6＋3'], 0,
+    '補到 5 袋時已包含原有的 4 袋。再增加 3 袋，共 8 袋，每袋 6 顆，所以是 (5＋3)×6。'],
+  'subtract-then-divide': ['有 72 張貼紙，先留 12 張。其他貼紙平均給 5 組。每組再用掉 3 張，每組還剩幾張？',
+    ['11 張','9 張','12 張'], 1,
+    '可平分 72－12＝60 張，每組先拿 60÷5＝12 張，用掉 3 張後剩 9 張。'],
+  'multiply-then-divide': ['六盒色筆每盒有 8 枝。全部平均分給 4 桌。每桌用掉 2 枝後，每桌還剩幾枝？',
+    ['12 枝','6 枝','10 枝'], 2,
+    '總共 6×8＝48 枝，每桌分到 48÷4＝12 枝。每桌再減 2 枝，剩 10 枝。'],
+  'decimal-hundredths': ['兩條紙帶長 2.46 公尺和 2.49 公尺。哪個說法描述了它們的長度差？',
+    ['相差 3 個 0.01 公尺','相差 3 個 0.1 公尺','相差 9 個 0.01 公尺'], 0,
+    '兩個長度的整數和十分位相同，只差百分位的 9－6＝3 格，所以相差 0.03 公尺。'],
+  'decimal-compose': ['量杯裡共有 8 個 0.1 公升和 25 個 0.01 公升的水。換成公升後，哪個說法正確？',
+    ['共有 0.85 公升','共有 0.825 公升','超過 1 公升，還多 0.05 公升'], 2,
+    '0.8＋0.25＝1.05 公升，裝滿 1 公升後還多 0.05 公升。'],
+};
+
 export const NANYI_FOUR_QUESTIONS: LearningQuestion[] = entries.flatMap(topic =>
-  topic.rows.map(([prompt, options, answer, explanation], index) => ({
+  [...topic.rows, applications[topic.key]].map(([prompt, options, answer, explanation], index) => ({
     ...base,
     id: `ny4-${topic.key}-${index}`,
     prompt, options: options.map(text => ({ text })), answer, hint: topic.lesson, explanation,
@@ -149,6 +185,7 @@ export const NANYI_FOUR_TOPICS = entries.map(topic => ({
   lesson: topic.lesson,
   ...(topic.prerequisite ? { prerequisite: `4:math:nanyi-${topic.prerequisite}` } : {}),
   example: `ny4-${topic.key}-0`,
-  practice: topic.rows.slice(1).map((_, index) => `ny4-${topic.key}-${index + 1}`),
+  practice: [1, 5, 2, 3, 4].map(index => `ny4-${topic.key}-${index}`),
+  application: [`ny4-${topic.key}-5`],
   exam: `g4m-tcool-20003314-i${topic.exam}`,
 }));

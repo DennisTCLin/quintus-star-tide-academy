@@ -1,6 +1,6 @@
 import type { LearningState } from './learning-engine';
 import { questionById, type Course, type Grade, type LearningQuestion } from './learning';
-import { topicForQuestion, topicsFor, TOPIC_BY_ID, type LearningTopic } from './adaptive-catalog';
+import { topicForQuestion, topicsFor, TOPIC_BY_ID, isApplication, type LearningTopic } from './adaptive-catalog';
 import { availableLearningTopics, independentSuccess, learningReadiness, mappedQuestion, progressiveQuestionReady, needsAssessment, schoolExposure } from './adaptive-learning';
 import { transferSignature } from './adaptive-transfer';
 
@@ -36,30 +36,33 @@ export function pilotQuestions(s: LearningState, grade: Grade, course: Course, d
       !preferred && recent.has(id) ? 0 : !ready.has(id) ? 2 : id === preferred ? 3 : 4;
   const neededFoundations=new Set<string>();
   for(const topic of topicsFor(grade,course)){
-    if(!topic.nanyiPilot||schoolExposure(s,topic.id)!=='taught')continue;
+    if(!topic.guided||schoolExposure(s,topic.id)!=='taught')continue;
     for(let key=topic.prerequisite;key;key=TOPIC_BY_ID[key].prerequisite){
       if(schoolExposure(s,key)==='not-yet')break;
       if(!ready.has(key)&&!readiness.certifiedTopics.has(key))neededFoundations.add(key);
     }
   }
-  const pilotRank = ({id,nanyiPilot}:LearningTopic) => {
+  const pilotRank = ({id,guided}:LearningTopic) => {
     if(id===preferred)return examPending||stay||!ready.has(id)?0:3;
-    if(!nanyiPilot)return 5;
+    if(!guided)return 5;
     if(schoolExposure(s,id)==='taught')return 1;
     return neededFoundations.has(id)?2:4;
   };
-  if(topics.some(t=>t.nanyiPilot))topics.sort((a,b)=>pilotRank(a)-pilotRank(b)||rankTopic(a.id,a.prerequisite)-rankTopic(b.id,b.prerequisite));
+  if(topics.some(t=>t.guided))topics.sort((a,b)=>pilotRank(a)-pilotRank(b)||rankTopic(a.id,a.prerequisite)-rankTopic(b.id,b.prerequisite));
   else topics.sort((a, b) => rankTopic(a.id, a.prerequisite) - rankTopic(b.id, b.prerequisite));
+  const repairTopic = stay && topics.find(t => t.id === preferred && t.guided);
   const used = new Set(excluded), families = new Set(excluded.map(id => questionById(id)?.sourceFamily ?? id));
   const chosen: string[] = [];
-  for (const t of topics) {
+  for (const t of repairTopic ? [repairTopic] : topics) {
     const rank = (q: LearningQuestion) => {
       const e = s.study?.entries[q.id], a = s.adaptive?.evidence[q.id];
       if (s.adaptive?.examples[q.id] === day || a?.day === day && (!a.correct || a.assisted || a.taughtExample)) return 5;
       if (e && e.due <= d) return 0;
       if (q.examSources?.length&&!e) return 1;
       if (e?.needsPractice || a && !a.correct) return 1;
-      return independentSuccess(s, q) ? 3 : 2;
+      if (independentSuccess(s,q)) return 4;
+      if(t.guided&&isApplication(t,q.id))return 2;
+      return 3;
     };
     const candidates = t.questions.map(questionById).filter((q): q is LearningQuestion => {
       if (!mappedQuestion(s, q, grade, course) || !progressiveQuestionReady(s,q,readiness) || gap&&!gap(q) || used.has(q.id) || families.has(q.sourceFamily ?? q.id)) return false;
@@ -68,6 +71,11 @@ export function pilotQuestions(s: LearningState, grade: Grade, course: Course, d
     }).sort((a, b) => rank(a) - rank(b) ||
       (s.adaptive?.evidence[a.id]?.order ?? s.study?.entries[a.id]?.order ?? 0) -
       (s.adaptive?.evidence[b.id]?.order ?? s.study?.entries[b.id]?.order ?? 0) || a.id.localeCompare(b.id));
+    if(repairTopic){
+      const firstFoundation=candidates.findIndex(q=>!q.examSources?.length&&!isApplication(t,q.id));
+      if(firstFoundation<0)return [];
+      candidates.unshift(...candidates.splice(firstFoundation,1));
+    }
     for (const q of candidates) {
       const family = q.sourceFamily ?? q.id;
       if (families.has(family)) continue;
@@ -83,7 +91,7 @@ export function pilotQuestions(s: LearningState, grade: Grade, course: Course, d
  * Both remain assisted; later independent retrieval is assessed separately. */
 export function pilotExample(s: LearningState, q: LearningQuestion, used: string[]) {
   const signature = transferSignature(q), topic = topicForQuestion(q);
-  if (topic?.nanyiPilot) return topic.nanyiPilot.example;
+  if (topic?.guided) return topic.guided.example;
   if (signature && topic) {
     const other = topic.questions.map(questionById).find(x => mappedQuestion(s, x, q.grade, q.course)
       && x.id !== q.id && !used.includes(x.id) && transferSignature(x) === signature);

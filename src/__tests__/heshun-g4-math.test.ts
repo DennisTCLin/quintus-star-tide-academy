@@ -6,7 +6,7 @@ import { LEARNING_BANK, questionById } from '../learning';
 import { allocateQuestions, freshLearning } from '../learning-engine';
 import { markMastered } from '../mastered-questions';
 
-it('matches each published option to the printed key and serves it in the compatible practice pool', () => {
+it('matches each published option to the printed key and keeps it out of the legacy pool before guided practice', () => {
   const state = { ...freshLearning(), school: 'dunhua' as const };
   const batch = new Set(review.batch);
   const source = EXAM_SOURCES.g4m20003314;
@@ -26,7 +26,7 @@ it('matches each published option to the printed key and serves it in the compat
   }
   const selected = allocateQuestions(state, 4, 'math', 6);
   expect(selected).toHaveLength(6);
-  expect(selected.every(question => batch.has(question.id))).toBe(true);
+  expect(selected.every(question => !batch.has(question.id))).toBe(true);
   const other = allocateQuestions({ ...state, school: 'nantun' }, 4, 'math', 6);
   expect(other.every(question => !batch.has(question.id))).toBe(true);
 

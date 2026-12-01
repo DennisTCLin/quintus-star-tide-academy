@@ -980,7 +980,7 @@ export async function createCloudApi({
       if (user.member_id) {
         assert(path !== "/api/migrate", "舊家庭進度請由家長轉入", 403);
         assert(object(body.command) && body.command.player === user.player_id, "只能操作自己的航海員", 403);
-        assert(body.command.type !== 'learning-progress' || !TOPIC_BY_ID[body.command.topic]?.nanyiPilot,
+        assert(body.command.type !== 'learning-progress' || !TOPIC_BY_ID[body.command.topic]?.guided,
           '請由家長帳號在家長艙設定學校進度', 403);
       }
       const digest = hash(JSON.stringify({ path, ...body }));

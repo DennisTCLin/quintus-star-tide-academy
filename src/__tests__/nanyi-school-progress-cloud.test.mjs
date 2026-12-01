@@ -7,7 +7,7 @@ import { provisionAdmin } from '../../server/admin.mjs';
 import { questionById } from '../../build/game.mjs';
 
 const suite=process.env.TEST_DATABASE_URL ? describe : describe.skip;
-suite('fourth-grade Nanyi pilot in the authenticated game',()=>{
+suite('school-guided practice in the authenticated game',()=>{
   let api, server, base, child, admin, memberId, otherMemberId, player;
   const topic='4:math:nanyi-fraction-kind';
 
@@ -81,5 +81,42 @@ suite('fourth-grade Nanyi pilot in the authenticated game',()=>{
     expect(profile.learning.study.session.questions[2]).not.toBe('g4m-tcool-20003314-i1');
     expect(after.studyQuestions[player]?.id).not.toBe('g4m-tcool-20003314-i1');
     expect(ledger(profile)).toEqual(prior);
+  });
+  it('resumes the graded Jianan lesson from a second signed-in device',async()=>{
+    const pupil=await provisionChildAccount(api.pool,{username:'alston',password:'4826',displayName:'Synthetic sixth-grade learner',grade:6});
+    const student=await request('/api/login',{username:'alston',password:'4826'});
+    const learner=pupil.playerId, chineseTopic='6:chinese:kanghsuan-maxims';
+    expect(student.status).toBe(200);
+    async function command(session,fields){
+      const reply=await request('/api/command',{id:randomUUID(),revision:session.data.family.revision,command:{player:learner,...fields}},session);
+      expect(reply.status,JSON.stringify(reply.data)).toBe(200);
+      session.data=reply.data;
+    }
+    await command(student,{type:'starter-draw'});
+    await command(student,{type:'starter-confirm'});
+    const before=student.data.family.profiles[learner];
+    const report=await request('/api/admin/parent/'+pupil.memberId,undefined,admin);
+    expect(report.data.schoolProgress.find(t=>t.id===chineseTopic)).toMatchObject({exposure:'unknown'});
+    expect((await request('/api/admin/parent/'+pupil.memberId,{topic:chineseTopic,state:'taught'},admin)).status).toBe(200);
+    student.data=(await request('/api/state',undefined,student)).data;
+    await command(student,{type:'review-start',mode:'learn',course:'chinese'});
+    const id=student.data.family.profiles[learner].learning.study.session.id;
+    expect(student.data.learningLessons[learner]).toMatchObject({stage:'foundation',example:{id:'kh6-maxims-0'}});
+    await command(student,{type:'learning-lesson',sessionId:id,index:0,done:true});
+    const foundation=student.data.studyQuestions[learner];
+    expect(foundation.answer).toBeUndefined();
+    await command(student,{type:'review-answer',sessionId:id,index:0,choice:questionById(foundation.id).answer});
+    await command(student,{type:'review-next',sessionId:id,index:0});
+    await command(student,{type:'review-pause',sessionId:id});
+
+    const second=await request('/api/login',{username:'alston',password:'4826'});
+    expect(second.status).toBe(200);
+    await command(second,{type:'review-start',mode:'learn',course:'chinese'});
+    expect(second.data.learningLessons[learner].stage).toBe('application');
+    expect(second.data.studyQuestions[learner]).toMatchObject({id:'kh6-maxims-2'});
+    expect(second.data.studyQuestions[learner].answer).toBeUndefined();
+    const after=second.data.family.profiles[learner];
+    expect(after.learning.study.session).toMatchObject({id,index:1,answers:[true]});
+    expect(after).toMatchObject({coins:before.coins,tickets:before.tickets,starTickets:before.starTickets,owned:before.owned,growth:before.growth});
   });
 });

@@ -10,7 +10,7 @@ import { ensureSchema } from './schema-migration.mjs';
 import { grantTickets } from './star-ticket-admin.mjs';
 import { applySchoolCurriculum, SCHOOL_ROSTER } from './school-roster.mjs';
 import { collectionIdentity } from './player-collections.mjs';
-import { validateFamily, PLAYERS, selectAbilitySnapshot, updateLearningProgress, TOPIC_BY_ID, taipeiDay } from '../build/game.mjs';
+import { validateFamily, PLAYERS, selectAbilitySnapshot, guidedTopicMatches, updateLearningProgress, TOPIC_BY_ID, taipeiDay } from '../build/game.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const token = () => randomBytes(32).toString('hex');
@@ -137,7 +137,8 @@ export async function createAdminService({pool, production, limit, readBody, sen
       need(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),'孩子編號不正確');
       if(req.method==='POST'){
         const body=await readBody(req);fields(body,['topic','state']);
-        need(TOPIC_BY_ID[body.topic]?.nanyiPilot&&['taught','not-yet'].includes(body.state),'找不到可設定的學校進度');
+        const topic=TOPIC_BY_ID[body.topic];
+        need(topic?.guided&&['taught','not-yet'].includes(body.state),'找不到可設定的學校進度');
         const db=await pool.connect();
         try {
           await db.query('BEGIN');
@@ -149,7 +150,7 @@ export async function createAdminService({pool, production, limit, readBody, sen
           need(row,'找不到這位孩子',404);
           const grade=PLAYERS.find(player=>player.id===row.player_id)?.grade;
           const learning=applySchoolCurriculum(validateFamily(structuredClone(row.family)),row).profiles[row.player_id].learning;
-          need(grade===4&&learning.school==='dunhua','這位孩子未使用此教材版本');
+          need(topic.grade===grade&&guidedTopicMatches(learning,topic),'這位孩子未使用此教材版本');
           updateLearningProgress(learning,grade,body.topic,body.state,taipeiDay());
           const saved=row.family.profiles[row.player_id].learning;
           saved.adaptive=learning.adaptive;

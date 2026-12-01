@@ -1,3 +1,4 @@
+import { KANGHSUAN_SIX_QUESTIONS } from './kanghsuan-six-guided';
 import { NANYI_FOUR_QUESTIONS } from './nanyi-four-pilot';
 import heshunMathRows from './data/heshun-g4-math-114.json';
 import {FINALS_ROUND6_20261107} from './finals-round6-20261107';
@@ -288,7 +289,7 @@ const heshunMath: LearningQuestion[] = heshunMathRows.map(row => ({
   options: row.options.map(text => ({ text })),
   examSources: row.examSources.map(source => ({ ...source, id: 'g4m20003314' })),
 }));
-LEARNING_BANK.push(...heshunMath, ...NANYI_FOUR_QUESTIONS);
+LEARNING_BANK.push(...heshunMath, ...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS);
 LEARNING_BANK.push(...ENGLISH_FOUNDATIONS);
 LEARNING_BANK.push(...GRADE1_TONES_MEDIALS_GENERATED);
 LEARNING_BANK.push(...SCIENCE_INQUIRY_V1);
@@ -312,6 +313,7 @@ export const questionCapacity = (grade: Grade) => [...LEARNING_BANK,...ENGLISH_R
 const questionIndex = new Map([...LEARNING_BANK,...ENGLISH_REPHRASES].map((q) => [q.id, q]));
 export const questionById = (id: string) =>
   questionIndex.get(id) ?? generatedQuestion(id);
+const guidedOriginalIds = new Set([...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS].map(q => q.id));
 export function selectQuestions(
   grade: Grade,
   course: Course,
@@ -319,7 +321,7 @@ export function selectQuestions(
   seed: number,
 ) {
   const pool = LEARNING_BANK.filter(
-    (q) => !q.retired && !q.examSources && q.grade === grade && q.course === course,
+    (q) => !q.retired && !q.examSources && !guidedOriginalIds.has(q.id) && q.grade === grade && q.course === course,
   );
   if (pool.length < 5) throw Error("這條航線的題目還沒準備好");
   const rotated = [

@@ -23,7 +23,7 @@ export default function AdminParentView({memberId,refreshToken,load,saveProgress
   {error&&<div role="alert"><p>{error}</p><button onClick={()=>setRetry(n=>n+1)}>重新讀取家長艙</button></div>}
   {!data&&!error&&<p role="status">正在讀取家長艙…</p>}
   {data&&<><p className="admin-help">{data.displayName}（{data.username}） · 資料更新於 {date(data.updatedAt)}</p>
-   {Boolean(data.schoolProgress?.length)&&<div className="admin-parent-section"><h3>四上南一數學進度</h3>
+   {Boolean(data.schoolProgress?.length)&&<div className="admin-parent-section"><h3>學校教學進度</h3>
     {data.schoolProgress?.map(topic=><p key={topic.id}><label>{topic.title}{' '}
       <select disabled={saving} value={topic.exposure} onChange={event=>{
         const selection=event.currentTarget.value;

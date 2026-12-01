@@ -1,4 +1,4 @@
-import {newFamily,taipeiDay,enableAdaptive,reportSchoolExposure,observeAdaptive,questionById} from '../../../build/game.mjs';
+import {newFamily,taipeiDay,enableAdaptive,guidedTopicMatches,reportSchoolExposure,observeAdaptive,questionById} from '../../../build/game.mjs';
 import {topicsFor} from '../../adaptive-catalog';
 import {PLAYERS} from '../../game-view';
 export const emptyAdaptive=()=>({version:1,sequence:0,scope:{},evidence:{},examples:{}});
@@ -9,7 +9,7 @@ export const emptyAdaptive=()=>({version:1,sequence:0,scope:{},evidence:{},examp
 export function prepareProfile(p,grade,{day=taipeiDay(),courses,school=p.learning.school}={}) {
  if(school)p.learning.school=school;
  const a=enableAdaptive(p.learning);a.lastLearningDay=day;a.coachedRound=`${day}:${p.rewardRounds}`;
- for(const t of topicsFor(grade).filter(t=>!courses||courses.includes(t.course))){
+ for(const t of topicsFor(grade).filter(t=>(!courses||courses.includes(t.course))&&guidedTopicMatches(p.learning,t))){
   reportSchoolExposure(p.learning,grade,t.id,'taught',day);
   for(const id of t.questions.filter(id=>!questionById(id).examSources?.length).slice(0,24))observeAdaptive(p.learning,questionById(id),true,false,day);
  }

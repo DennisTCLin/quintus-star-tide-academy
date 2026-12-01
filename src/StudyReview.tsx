@@ -71,7 +71,7 @@ export default function StudyReview({ lesson, session: r, question: q, grade, bu
   const needsAudio=grade<=2&&!!q.audio;
   const listen=()=>q.audio?playRecording(q.audio,q.end,()=>setHeard(key),onError):speak(questionSpeech({...q,grade}),onError,q.course==='english'?'en-US':'zh-TW');
   return frame(<>
-    <div className="pilot-heading"><span className="study-eyebrow">{r.mode==='learn'?(r.assisted?'練一練':lesson?.stage==='exam'?'考題驗收':lesson?.stage==='practice'?'自己試試':'探路'):'複習'} · {r.index+1} / {r.questions.length}</span>{showSpeech&&<button data-read-aloud aria-label="聽題目" disabled={locked} onClick={listen}>👂 聽 {heard===key?'✓':''}</button>}</div>
+    <div className="pilot-heading"><span className="study-eyebrow">{r.mode==='learn'?(r.assisted?'練一練':lesson?.stage==='exam'?'考題驗收':lesson?.stage==='application'?'應用練習':lesson?.stage==='foundation'?'基礎練習':'探路'):'複習'} · {r.index+1} / {r.questions.length}</span>{showSpeech&&<button data-read-aloud aria-label="聽題目" disabled={locked} onClick={listen}>👂 聽 {heard===key?'✓':''}</button>}</div>
     <h1 ref={heading} tabIndex={-1}><QuestionPrompt question={q} grade={grade}/></h1>
     {q.visual&&<p className="math-visual" data-learning-content>{q.visual}</p>}<QuestionFigure question={q} onReady={figure.onReady}/>
     {needsAudio&&heard!==key&&!r.settled&&<p className="pilot-audio-cue">👆 先聽，再選</p>}

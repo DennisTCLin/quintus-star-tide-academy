@@ -35,6 +35,7 @@ it('teaches with a distinct example before independent practice, then admits the
     const q = questionById(round.questions[index])!;
     expect(topicForQuestion(q)?.id).toBe(topic);
     expect(q.id).not.toBe(exam.id);
+    expect(publicLearningLesson(state)?.stage).toBe(index===0?'foundation':'application');
     practiced.push(q.id);
     answerStudy(state, 4, round.id, index, q.answer, today);
     expect(state.adaptive!.evidence[q.id]).toMatchObject({correct:true, assisted:false});
@@ -87,8 +88,9 @@ it('round-trips the active example and preserves rewards, prior records and ever
   expect(family).toEqual(before);
   expect(NANYI_FOUR_TOPICS.map(t=>Number(t.exam.split('-i').at(-1))).sort((a,b)=>a-b)).toEqual([1,2,3,5,8,9,10,11,12,13,14]);
   for (const t of NANYI_FOUR_TOPICS) {
-    expect(t.practice).toHaveLength(4);
-    expect(new Set([t.example,t.exam,...t.practice]).size).toBe(6);
+    expect(t.practice).toHaveLength(5);
+    expect(t.practice).toContain(t.application[0]);
+    expect(new Set([t.example,t.exam,...t.practice]).size).toBe(7);
     expect(questionById(t.exam)?.examSources?.[0].id).toBe('g4m20003314');
   }
 });
@@ -106,13 +108,13 @@ it('routes from percentage-place basics to regrouping and withdraws dependent it
   startStudy(state,4,today,'regrouping','learn','math');
   const round=current(state);
   expect(round.topic).toBe(compose.id);
-  expect(publicLearningLesson(state)?.example?.id).toBe(compose.nanyiPilot!.example);
+  expect(publicLearningLesson(state)?.example?.id).toBe(compose.guided!.example);
   learningLesson(state,round.id,0,today,true);
   for(let i=0;i<2;i++){
     answerStudy(state,4,round.id,i,questionById(round.questions[i])!.answer,today);
     nextStudy(state,round.id,i,today);
   }
-  expect(round.questions[2]).toBe(compose.nanyiPilot!.exam);
+  expect(round.questions[2]).toBe('g4m-tcool-20003314-i14');
   updateLearningProgress(state,4,hundredths.id,'not-yet',today);
   expect(round.answers).toEqual([true,true]);
   expect(round.questions.slice(2).every(id=>topicForQuestion(id)?.id!==compose.id)).toBe(true);
@@ -243,8 +245,44 @@ it('removes a reserved review exam when a new miss invalidates its practice evid
   answerStudy(state,4,review.id,0,(first.answer+1)%first.options.length,tomorrow);
   expect(review.questions).not.toContain(exam.id);
   expect(review.answers).toEqual([false]);
-  nextStudy(state,review.id,0,tomorrow);
-  const second=questionById(review.questions[1])!;
-  answerStudy(state,4,review.id,1,second.answer,tomorrow);
+  expect(review.questions).toEqual([first.id]);
   expect(review.status).toBe('complete');
+});
+
+it('keeps two foundation successes and an assisted application below the exam threshold', ()=>{
+  const state=freshLearning();
+  state.school='dunhua';
+  reportSchoolExposure(state,4,topic,'taught',today);
+  const bank=NANYI_FOUR_TOPICS.find(t=>`4:math:${t.key}`===topic)!;
+  const foundation=bank.practice.filter(id=>!bank.application.includes(id));
+  for(const id of foundation.slice(0,2))observeAdaptive(state,questionById(id)!,true,false,today);
+  expect(progressiveQuestionReady(state,exam)).toBe(false);
+  expect(() => startLearning(state,4,today,'too-early','math','4:math:nanyi-fraction-near-one')).toThrow();
+  const application=questionById(bank.application[0])!;
+  observeAdaptive(state,application,true,true,today);
+  expect(progressiveQuestionReady(state,exam)).toBe(false);
+  observeAdaptive(state,application,true,false,today);
+  expect(progressiveQuestionReady(state,exam)).toBe(false);
+  observeAdaptive(state,application,true,false,tomorrow);
+  expect(progressiveQuestionReady(state,exam)).toBe(true);
+});
+
+it('returns to a fresh foundation question in the same concept after a missed application', ()=>{
+  const state=freshLearning();
+  state.school='dunhua';
+  reportSchoolExposure(state,4,topic,'taught',today);
+  startLearning(state,4,today,'recover-application','math',topic);
+  const r=current(state);
+  learningLesson(state,r.id,0,today,true);
+  const first=questionById(r.questions[0])!;
+  answerStudy(state,4,r.id,0,first.answer,today);
+  nextStudy(state,r.id,0,today);
+  expect(publicLearningLesson(state)?.stage).toBe('application');
+  const application=questionById(r.questions[1])!;
+  answerStudy(state,4,r.id,1,(application.answer+1)%application.options.length,today);
+  nextStudy(state,r.id,1,today);
+  expect(publicLearningLesson(state)?.stage).toBe('foundation');
+  expect(r).toMatchObject({topic,phase:'lesson',answers:[true,false]});
+  expect(r.questions[2]).not.toBe(first.id);
+  expect(r.questions).not.toContain(exam.id);
 });

@@ -1,3 +1,5 @@
+import { KANGHSUAN_SIX_TOPICS } from './kanghsuan-six-guided';
+import type { Publisher, SchoolId } from './school-curriculum';
 import { NANYI_FOUR_TOPICS } from './nanyi-four-pilot';
 import { LEARNING_BANK, questionById, type LearningQuestion, type Grade, type Course } from './learning';
 import { GENERATED_POOLS, generatedId } from './question-generator';
@@ -6,7 +8,7 @@ import { GENERATED_POOLS, generatedId } from './question-generator';
  * Unknown questions remain in the bank/history, but cannot enter adaptive assessment.
  * These are original foundation lessons; publisher-aligned exams need an explicit mapping.
  */
-export type LearningTopic = { id:string; grade:Grade; course:Course; title:string; lesson:string; questions:string[]; prerequisite?:string; nanyiPilot?:{example:string; exam:string} };
+export type LearningTopic = { id:string; grade:Grade; course:Course; title:string; lesson:string; questions:string[]; prerequisite?:string; guided?:{example:string; publisher:Publisher; school?:SchoolId; application:readonly string[]} };
 export const LEARNING_TOPICS: LearningTopic[] = [];
 const ids = (prefix:string, numbers:number[]) => numbers.map(n=>prefix+String(n).padStart(2,'0'));
 function add(grade:Grade,course:Course,key:string,title:string,lesson:string,questions:string[],prerequisite?:string) {
@@ -89,12 +91,20 @@ for(const [id,questions] of Object.entries(examLinks)){
  const t=LEARNING_TOPICS.find(t=>t.id===id)!;
  for(const qid of questions){const q=questionById(qid);if(!q||q.grade!==t.grade||q.course!==t.course||!q.examSources)throw Error('Invalid reviewed concept link '+qid);t.questions.push(qid);}
 }
-for (const {key,title,lesson,example,practice,exam,prerequisite} of NANYI_FOUR_TOPICS) {
+for (const {key,title,lesson,example,practice,application,exam,prerequisite} of NANYI_FOUR_TOPICS) {
   LEARNING_TOPICS.push({id:`4:math:${key}`,grade:4,course:'math',title,lesson,questions:[...practice,exam],
-    prerequisite,nanyiPilot:{example,exam}});
+    prerequisite,guided:{example,publisher:'南一',application}});
+}
+for (const {key,title,lesson,example,practice,application} of KANGHSUAN_SIX_TOPICS) {
+  LEARNING_TOPICS.push({id:`6:chinese:${key}`,grade:6,course:'chinese',title,lesson,questions:practice,
+    guided:{example,publisher:'康軒',school:'jianan',application}});
 }
 export const TOPIC_BY_ID = Object.fromEntries(LEARNING_TOPICS.map(t=>[t.id,t]));
 const QUESTION_TOPIC = new Map<string,LearningTopic>();
 for(const t of LEARNING_TOPICS)for(const id of t.questions)QUESTION_TOPIC.set(id,t);
 export const topicForQuestion=(q:LearningQuestion|string)=>QUESTION_TOPIC.get(typeof q==='string'?q:q.id);
 export const topicsFor=(grade:Grade,course?:Course)=>LEARNING_TOPICS.filter(t=>t.grade===grade&&(!course||t.course===course));
+
+const guidedIds = new Set(LEARNING_TOPICS.flatMap(t => t.guided ? [t.guided.example, ...t.questions] : []));
+export const isGuidedQuestion = (id: string) => guidedIds.has(id);
+export const isApplication = (topic: LearningTopic, id: string) => topic.guided?.application.includes(id) === true;

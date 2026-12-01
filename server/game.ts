@@ -51,4 +51,4 @@ export { reportIslandScope, protectIslandReservation } from '../src/island/adapt
 export { protectAdventureReservation } from '../src/adventure';
 
 export { TOPIC_BY_ID } from '../src/adaptive-catalog';
-export { progressiveQuestionReady } from '../src/adaptive-learning';
+export { guidedTopicMatches, progressiveQuestionReady } from '../src/adaptive-learning';

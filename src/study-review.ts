@@ -1,7 +1,7 @@
 import { pilotQuestions, pilotExample } from './adaptive-pilot';
 import {teachingExample} from './adaptive-teaching';
-import { scopeKey, enableAdaptive, hasChallengeCapacity, chooseLearningTopic, independentSuccess, reviewEligible, mappedQuestion, progressiveQuestionReady, challengeEligible, observeAdaptive, reportSchoolExposure, schoolExposure, showExample } from './adaptive-learning';
-import { TOPIC_BY_ID, topicForQuestion } from './adaptive-catalog';
+import { scopeKey, enableAdaptive, hasChallengeCapacity, chooseLearningTopic, independentSuccess, learningReadiness, reviewEligible, mappedQuestion, progressiveQuestionReady, challengeEligible, observeAdaptive, reportSchoolExposure, schoolExposure, showExample } from './adaptive-learning';
+import { isApplication, isGuidedQuestion, TOPIC_BY_ID, topicForQuestion } from './adaptive-catalog';
 import type { LearningState } from './learning-engine';
 import { questionById, questionCapacity, type LearningQuestion, type Grade, type Course } from './learning';
 import { COURSES } from './course-catalog';
@@ -60,7 +60,7 @@ export function validateStudy(value: unknown, grade: Grade) {
   need(r.advance===undefined||r.advance===true&&r.pilot===1);
   if(r.mode==='learn') {
     const t=TOPIC_BY_ID[r.topic??''];
-    need(t?.grade===grade&&['scope','lesson','answer'].includes(r.phase??'')&&(t.questions.includes(r.example??'')||!!r.example&&t.nanyiPilot?.example===r.example)
+    need(t?.grade===grade&&['scope','lesson','answer'].includes(r.phase??'')&&(t.questions.includes(r.example??'')||!!r.example&&t.guided?.example===r.example)
       && (r.preview===undefined||typeof r.preview==='boolean'));
     need(r.pilot===1
       ? r.course===t.course && r.phase!=='scope' && topicForQuestion(r.questions[r.index])?.id===t.id
@@ -100,7 +100,7 @@ function compatible(s: LearningState, grade: Grade, q: LearningQuestion | undefi
   return !!q && (allowRetired || !q.retired) && q.grade === grade && (!course || q.course === course)
     && COURSES[grade].some(c => c.id === q.course)
     && (!q.examSources?.length || eligibleExam(s.school, grade, q.course, q))
-    && (!s.adaptive || reviewEligible(s,q,grade,course));
+    && (s.adaptive ? reviewEligible(s,q,grade,course) : !isGuidedQuestion(q.id));
 }
 /** Enumerate only earned bits, never render the entire generated bank for summaries. */
 function knownIds(s: LearningState): string[] {
@@ -183,7 +183,15 @@ export function answerStudy(s: LearningState, grade: Grade, id: string, index: n
   if(r.mode!=='learn'&&s.adaptive)pruneReview(s,r,id=>!progressiveQuestionReady(s,questionById(id)!));
   // Three probes are enough when six safe battle items are already available.
   // Only the unasked suffix is removed; the actual battle still has six items.
-  if(r.pilot===1 && !topicForQuestion(q)?.nanyiPilot && index>=2 && correct && !r.assisted && hasChallengeCapacity(s,grade,r.course!))r.questions.length=index+1;
+  if(r.pilot===1 && !topicForQuestion(q)?.guided && index>=2 && correct && !r.assisted && hasChallengeCapacity(s,grade,r.course!))r.questions.length=index+1;
+  if(index===r.questions.length-1&&r.pilot===1&&r.questions.length<6&&correct&&!r.assisted){
+    const topic=topicForQuestion(q);
+    if(topic?.guided){
+      // A short recovery suffix can grow once a fresh independent answer unlocks the next step.
+      const [next]=pilotQuestions(s,grade,r.course!,day,1,r.questions,topic.id);
+      if(next&&topicForQuestion(next)===topic)r.questions.push(next);
+    }
+  }
   if (index === r.questions.length - 1) r.status = 'complete';
   return true;
 }
@@ -195,7 +203,8 @@ export function nextStudy(s: LearningState, id: string, index: number, day?:stri
   if(r.pilot===1){
     const q=questionById(r.questions[r.index])!,prefix=r.questions.slice(0,r.index+1);
     const independent=r.answers[r.index]&&!r.assisted&&independentSuccess(s,q);
-    const focus=!r.answers[r.index]?(TOPIC_BY_ID[r.topic!].prerequisite??r.topic):r.topic;
+    const topic=TOPIC_BY_ID[r.topic!];
+    const focus=!r.answers[r.index]&&!topic.guided?(topic.prerequisite??r.topic):r.topic;
     const remaining=pilotQuestions(s,q.grade,r.course!,today,r.questions.length-prefix.length,prefix,focus,!independent,r.advance===true&&independent);
     r.questions=[...prefix,...remaining];
     if(!remaining.length){r.status='complete';return true;}
@@ -204,7 +213,7 @@ export function nextStudy(s: LearningState, id: string, index: number, day?:stri
   if(r.pilot===1){r.topic=topicForQuestion(r.questions[r.index])!.id;r.example=r.questions[r.index];r.phase='answer';}
   const current=questionById(r.questions[r.index])!;
   if(r.mode==='learn'&&!progressiveQuestionReady(s,current)){replaceUnansweredLearning(s,r,current.grade,today);return true;}
-  if(teach||needsNanyiExample(s,current)){r.phase='lesson';prepareExample(s,r,today);}
+  if(teach||needsGuidedExample(s,current)){r.phase='lesson';prepareExample(s,r,today);}
   return true;
 }
 export function hintStudy(s: LearningState, id: string, index: number) {
@@ -212,7 +221,7 @@ export function hintStudy(s: LearningState, id: string, index: number) {
 }
 export function pauseStudy(s: LearningState, id: string, finish = false, day?:string) {
   const r = s.study?.session; need(r && r.id === id, '複習已更新，請確認同步');
-  if(r!.mode==='learn'&&r!.phase==='lesson'&&!TOPIC_BY_ID[r!.topic!]?.nanyiPilot){
+  if(r!.mode==='learn'&&r!.phase==='lesson'&&!TOPIC_BY_ID[r!.topic!]?.guided){
     showExample(s,r!.pilot===1?r!.example!:r!.questions[r!.index],day??s.adaptive!.lastLearningDay!);
   }
   if (finish) s.study!.session = null;
@@ -224,11 +233,11 @@ function prepareExample(s:LearningState,r:StudySession,day:string) {
  const q=questionById(r.questions[r.index])!;
  r.example=r.pilot===1?pilotExample(s,q,r.questions):q.id;
  // The dedicated sample stays available until the child chooses to try a practice item.
- if(r.pilot!==1||!topicForQuestion(q)?.nanyiPilot)showExample(s,r.example,day);
+ if(r.pilot!==1||!topicForQuestion(q)?.guided)showExample(s,r.example,day);
 }
-function needsNanyiExample(s: LearningState, question: LearningQuestion) {
+function needsGuidedExample(s: LearningState, question: LearningQuestion) {
  const topic=topicForQuestion(question);
- return !!topic?.nanyiPilot&&!s.adaptive?.examples[topic.nanyiPilot.example]&&
+ return !!topic?.guided&&!s.adaptive?.examples[topic.guided.example]&&
    !topic.questions.some(id=>{const q=questionById(id);return !!q&&independentSuccess(s,q);});
 }
 /** Low-stakes probes reuse dated independent history, never earned reward bits. */
@@ -236,13 +245,22 @@ export function startLearning(s:LearningState,grade:Grade,day:string,id:string,c
  enableAdaptive(s);
  const study=s.study??=fresh();
  if(study.session&&study.session.status!=='complete'&&!requested&&resumeStudy(s,grade,day))return true;
- const topic=chooseLearningTopic(s,grade,course,requested);
+ const prior=study.session;
+ const needsRepair=prior?.mode==='learn'&&prior.status==='complete'&&(course===undefined||prior.course===course)&&
+   !!TOPIC_BY_ID[prior.topic!]?.guided&&(!prior.answers[prior.index]||prior.assisted);
+ const repair=needsRepair?prior?.topic:undefined;
+ const topic=chooseLearningTopic(s,grade,course??(repair?prior?.course:undefined),requested);
  need(topic,'這個科目的內容準備中，先選其他島嶼。');
- const questions=pilotQuestions(s,grade,topic!.course,day,6,[],requested,false,advance);
+ const focus=requested??repair;
+ let questions=pilotQuestions(s,grade,topic!.course,day,6,[],focus,!!repair&&!requested,advance&&!repair);
+ if(!questions.length&&repair&&!requested){
+  // The child can keep learning while the missed items wait out the retry interval.
+  questions=pilotQuestions(s,grade,topic!.course,day,6,TOPIC_BY_ID[repair].questions,undefined,false,advance);
+ }
  if(advance&&!questions.length)return false;
  need(questions.length,'這些題目剛練過，先換個概念，讓記憶休息一下。');
  const first=questionById(questions[0])!,t=topicForQuestion(first)!,previous=s.adaptive?.evidence[first.id];
- const teach=needsNanyiExample(s,first)||!!(previous&&(!previous.correct||previous.assisted)||study.entries[first.id]?.needsPractice);
+ const teach=!!repair&&t.id===repair||needsGuidedExample(s,first)||!!(previous&&(!previous.correct||previous.assisted)||study.entries[first.id]?.needsPractice);
  if(s.adaptive)s.adaptive.lastLearningDay=day;
  const r:StudySession={id,mode:'learn',pilot:1,...(advance?{advance:true as const}:{}),course:t.course,topic:t.id,phase:teach?'lesson':'answer',example:first.id,questions,index:0,answers:[],retries:[],settled:false,assisted:false,status:'active'};
  study.session=r;if(teach)prepareExample(s,r,day);
@@ -283,6 +301,7 @@ export function updateLearningProgress(s:LearningState,grade:Grade,topic:string,
  if(state!=='not-yet'||!r||r.status==='complete')return true;
  if(r.mode!=='learn'){pruneReview(s,r,id=>!progressiveQuestionReady(s,questionById(id)!));return true;}
  if(!r.settled&&!progressiveQuestionReady(s,questionById(r.questions[r.index])!))replaceUnansweredLearning(s,r,grade,day);
+ else if(r.pilot===1)pruneReview(s,r,id=>!progressiveQuestionReady(s,questionById(id)!));
  return true;
 }
 
@@ -300,7 +319,7 @@ function replaceUnansweredLearning(s:LearningState,r:StudySession,grade:Grade,da
  }
  r.questions=[...prefix,...replacement];r.assisted=false;r.example=replacement[0];
  const current=questionById(replacement[0])!;
- r.topic=topicForQuestion(current)!.id;r.phase=needsNanyiExample(s,current)?'lesson':'answer';
+ r.topic=topicForQuestion(current)!.id;r.phase=needsGuidedExample(s,current)?'lesson':'answer';
  if(r.phase==='lesson')prepareExample(s,r,day);
 }
 export function learningScope(s:LearningState,grade:Grade,id:string,state:'taught'|'not-yet'|'preview',day:string) {
@@ -313,16 +332,19 @@ export function learningScope(s:LearningState,grade:Grade,id:string,state:'taugh
 export function learningLesson(s:LearningState,id:string,index:number,day:string,done=false) {
  const r=active(s,id,index);need(r.mode==='learn'&&!r.settled&&r.phase!=='scope');
  need(progressiveQuestionReady(s,questionById(r.questions[r.index])!),'學習範圍已更新，請依目前進度繼續。');
- if(done){need(r.phase==='lesson');showExample(s,r.pilot===1?r.example!:r.questions[r.index],day);r.phase='answer';if(!TOPIC_BY_ID[r.topic!].nanyiPilot||r.pilot!==1)r.assisted=true;}
- else {r.phase='lesson';if(TOPIC_BY_ID[r.topic!].nanyiPilot)r.assisted=true;prepareExample(s,r,day);}
+ if(done){need(r.phase==='lesson');showExample(s,r.pilot===1?r.example!:r.questions[r.index],day);r.phase='answer';if(!TOPIC_BY_ID[r.topic!].guided||r.pilot!==1)r.assisted=true;}
+ else {r.phase='lesson';if(TOPIC_BY_ID[r.topic!].guided)r.assisted=true;prepareExample(s,r,day);}
  return true;
 }
 export function publicLearningLesson(s:LearningState) {
  const r=s.study?.session;if(r?.mode!=='learn')return;
  if(!r.settled&&!progressiveQuestionReady(s,questionById(r.questions[r.index])!))return;
  const t=TOPIC_BY_ID[r.topic!],example=questionById(r.pilot===1?r.example!:r.questions[r.index])!;
- const exam=!!questionById(r.questions[r.index])?.examSources?.length;
- const stage=exam?'exam' as const:t.nanyiPilot?'practice' as const:undefined;
- return {topic:t.id,title:t.title,lesson:t.lesson,challengeReady:r.status==='complete'&&hasChallengeCapacity(s,t.grade,t.course),exposure:schoolExposure(s,t.id)??'unknown',...(stage?{stage}:{}),
+ const question=questionById(r.questions[r.index]);
+ const exam=!!question?.examSources?.length;
+ const stage=exam?'exam' as const:t.guided?(isApplication(t,question!.id)?'application' as const:'foundation' as const):undefined;
+ const challengeReady=r.status==='complete'&&(!t.guided||!!r.answers[r.index]&&!r.assisted&&
+  schoolExposure(s,t.id)==='taught'&&learningReadiness(s).topics.has(t.id))&&hasChallengeCapacity(s,t.grade,t.course);
+ return {topic:t.id,title:t.title,lesson:t.lesson,challengeReady,exposure:schoolExposure(s,t.id)??'unknown',...(stage?{stage}:{}),
   ...(r.phase==='lesson'?{example:teachingExample(example)}: {})};
 }

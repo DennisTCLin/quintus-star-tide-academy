@@ -1,3 +1,4 @@
+import { isGuidedQuestion } from './adaptive-catalog';
 import { validateAdaptive, allocateMastered, observeAdaptive, type AdaptiveState } from './adaptive-learning';
 import { observeStudy, validateStudy, type StudyState } from "./study-review";
 import { eligibleExam, examPracticePriority, type SchoolId } from "./school-curriculum";
@@ -180,7 +181,7 @@ function allocateEligibleQuestions(
   const blocked = (id: string) => excluded.includes(id) || hasMastered(s, id) ||
     !!questionById(id)?.sourceFamily && excludedFamilies.has(questionById(id)!.sourceFamily);
   let staticPool = LEARNING_BANK.filter(
-    (q) => !q.retired && !q.rephraseOf && (course !== "math" || grade === 5 || grade === 6 || !!q.examSources || q.kind === "stepped") && q.grade === grade && q.course === course && !blocked(q.id),
+    (q) => !q.retired && !q.rephraseOf && !isGuidedQuestion(q.id) && (course !== "math" || grade === 5 || grade === 6 || !!q.examSources || q.kind === "stepped") && q.grade === grade && q.course === course && !blocked(q.id),
   );
   let generated = GENERATED_POOLS.filter(
     (p) =>
