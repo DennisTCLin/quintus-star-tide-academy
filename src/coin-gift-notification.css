@@ -34,3 +34,7 @@
 .player-mailbox .cq-raid-report summary { overflow-wrap:anywhere; }
 .player-mailbox .social-dialog .social-scroll-body { max-height:70vh;overflow:auto; }
 .player-mailbox .cq-read-reports { background:#f4d78a;color:#123244;border-color:#ffe5a8; }
+
+.mailbox-actions { display:flex;justify-content:flex-end;margin-bottom:12px; }
+.family-app .mailbox-read-all { min-height:44px;background:#f4d78a;color:#123244;border-color:#ffe5a8; }
+.mailbox-read-all:active:not(:disabled) { transform:scale(.97); }

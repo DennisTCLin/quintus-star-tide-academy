@@ -84,4 +84,27 @@ suite('player coin gifts: atomic balances and durable receipts',()=>{
   expect((await call('coin-gifts/notifications?player=quintus',undefined,c)).data).toEqual(inbox);expect(await snapshot()).toEqual(before);
  });
 
+ it('requires login, CSRF, player ownership and an owned bulk-read boundary',async()=>{
+  const inbox=(await call('coin-gifts/notifications?player=quintus',undefined,c)).data,body={player:'quintus',through:inbox.through},before=await snapshot();
+  expect((await call('coin-gifts/read-all',body)).status).toBe(401);
+  expect((await call('coin-gifts/read-all',body,c,false)).status).toBe(403);
+  expect((await call('coin-gifts/read-all',{...body,player:'feifei'},c)).status).toBe(403);
+  expect((await call('coin-gifts/read-all',body,a)).status).toBe(404);
+  expect((await call('coin-gifts/read-all',{...body,through:randomUUID()},c)).status).toBe(404);
+  for(const bad of[{...body,through:null},{...body,all:true}])expect((await call('coin-gifts/read-all',bad,c)).status).toBe(400);
+  expect((await call('coin-gifts/notifications?player=quintus',undefined,c)).data).toEqual(inbox);expect(await snapshot()).toEqual(before);
+ });
+ it('bulk-reads all older gifts beyond the history limit, preserves other players and leaves later gifts unread on retry',async()=>{
+  async function seed(){const id=randomUUID();await api.pool.query('INSERT INTO coin_gifts(sender,id,recipient,recipient_key,amount,receipt_id,sender_name,recipient_name) VALUES($1,$2,$3,($3::uuid)::text,1,$4,$5,$6)',[a.memberId,randomUUID(),c.memberId,id,'Public gift sender','Gift QA']);return id;}
+  await seed();await seed();const before=await snapshot(),other=(await call('coin-gifts/notifications?player=quintus',undefined,b)).data;
+  const inbox=(await call('coin-gifts/notifications?player=quintus',undefined,c)).data;expect(inbox.remaining).toBe(52);const body={player:'quintus',through:inbox.through};
+  const result=await Promise.all([call('coin-gifts/read-all',body,c),call('coin-gifts/read-all',body,c)]);
+  for(const r of result){expect(r.status).toBe(200);expect(r.data).toEqual({gift:null,remaining:0,through:null});}
+  const later=await seed();const retried=await call('coin-gifts/read-all',body,c);expect(retried.data.remaining).toBe(1);expect(retried.data.gift.id).toBe(later);
+  expect((await call('coin-gifts/notifications?player=quintus',undefined,b)).data).toEqual(other);expect(await snapshot()).toEqual(before);
+  expect((await call('coin-gifts?player=quintus',undefined,c)).data.gifts).toHaveLength(50);
+  await new Promise(r=>server.close(r));await api.close();api=await createCloudApi({connectionString:process.env.TEST_DATABASE_URL,production:false,npcRaidsEnabled:false});server=createAppServer({api});await new Promise(r=>server.listen(0,'127.0.0.1',r));url=`http://127.0.0.1:${server.address().port}`;
+  expect((await call('coin-gifts/notifications?player=quintus',undefined,c)).data).toEqual(retried.data);expect(await snapshot()).toEqual(before);
+ });
+
 });
