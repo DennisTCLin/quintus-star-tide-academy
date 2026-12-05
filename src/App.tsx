@@ -1,3 +1,4 @@
+import CoinGifts from './CoinGifts';
 import{adultSessionStatus}from'./adult/session-status';
 import WorldLobby from './WorldLobby';
 import CharacterPortrait from './CharacterPortrait';
@@ -293,6 +294,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
     [busy, setBusy] = useState(false),
     [chooser, setChooser] = useState(false),
     [coursePicker, setCoursePicker] = useState(false);
+  const [giftTarget,setGiftTarget]=useState<string|null>(null);
   const [moreNav, setMoreNav] = useState(false);
   const [conquestDestination, setConquestDestination] = useState<ConquestDestination>({});
   const [cinemaStart, setCinemaStart] = useState<StoryId>(() => storyFromSearch(window.location.search) ?? 'opening');
@@ -1057,7 +1059,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
   const harborAction = isAdult?(adult?.learning.snapshot?.state.session&&!adult.learning.snapshot.state.session.complete?"繼續英文挑戰":"選一座英文島出發"):departure!.action;
   const harborHint = isAdult?"學英文、養夥伴，和家人一起航向星海。":departure!.hint;
   const companionPageQuiet = (isAdult&&page==="learn") || !!quizPreparing || page === "review" || page === "cinema" || page === "leaderboard" || page === "battle" || page === "conquest" || companionQuiet(page, !!quizCombatActive, arenaCombatActive, false);
-  const companionOverlay = !!(moreNav || viewCollection || chooser || coursePicker || pickedPet || leave || handoff || islandChoice);
+  const companionOverlay = !!(giftTarget!==null || moreNav || viewCollection || chooser || coursePicker || pickedPet || leave || handoff || islandChoice);
   const companion = <TideglowCompanion mascot={mascot} key={`${cloud.state.csrf}:${id}`} player={id} csrf={cloud.state.csrf} name={player.name} grade={grade} facts={guideFacts(p)} petName={petById(p.equipped)?.name}
             reduced={battleReducedMotion} online={cloud.online} onReady={requestLearning} page={page} completed={page === 'learn' && !!run && run.status !== 'active'}
             courseName={run ? COURSES[grade].find(c => c.id === run.course)?.name : undefined}
@@ -1102,7 +1104,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
               </b>
               {!cloud.state.playerId && <span>⌄</span>}
             </button>
-            <FriendsPresence compact={page==="home"} key={player.id} player={player.id} snapshot={friendsPresence} profile={p} social={social} onCollection={setViewCollection} />
+            <FriendsPresence onGift={setGiftTarget} compact={page==="home"} key={player.id} player={player.id} snapshot={friendsPresence} profile={p} social={social} onCollection={setViewCollection} />
             <WorldLobby compact={page==="home"} key={`world-${cloud.state.username}-${id}`} player={player.id} account={cloud.state.username} csrf={cloud.state.csrf} profile={p} social={social} presence={friendsPresence} occupied={socialQuiet} />
             <div className="wallet">
               <span title="可用星幣">
@@ -1154,6 +1156,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
             <button aria-label="更多功能" aria-expanded={moreNav} onClick={()=>setMoreNav(true)}><span aria-hidden="true">☷</span><span>更多</span></button>
           </nav>
           {moreNav && <Dialog title="想玩什麼？" close={()=>setMoreNav(false)}><div className="game-menu-grid">{navs.filter(n=>!["home","conquest","collection","battle"].includes(n.page)).map(n=><button key={n.page} onClick={()=>{setMoreNav(false);if(n.page==="conquest")setConquestDestination({});navigate(n.page);}}><NavIcon name={n.page}/><span>{isAdult&&n.page==="parent"?"紀錄":n.name}</span></button>)}</div></Dialog>}
+          {giftTarget!==null&&<Dialog title="贈送星幣" close={()=>setGiftTarget(null)}><CoinGifts key={`${cloud.state.username}:${id}:${cloud.state.csrf}`} player={id} account={cloud.state.username} csrf={cloud.state.csrf} initialFriend={giftTarget} onChanged={()=>void cloud.refresh()}/></Dialog>}
           <main id="family-main" className="family-main">
             {page!=="home"&&pendingCapture&&!focusedCapture&&<button className="capture-resume" disabled={busy||!cloud.online} onClick={e=>{e.currentTarget.focus({preventScroll:true});requestLearning();}}>繼續降服挑戰 · 三題全對就能加入</button>}
             {notice && (

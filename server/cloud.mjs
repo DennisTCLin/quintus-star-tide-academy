@@ -1,3 +1,4 @@
+import {createCoinGiftService} from './coin-gifts.mjs';
 import { startNpcRaidWorker, NPC_TICK_MS } from './conquest-npc-worker.mjs';
 import { createConquestService } from './conquest.mjs';
 import { applySchoolCurriculum } from "./school-roster.mjs";
@@ -622,6 +623,7 @@ export async function createCloudApi({
   adultEnglish.afterCommand=adultGame.afterCommand;
   adultEnglish.revokeGameSessions=adultGame.revokeSessions;
   const crew=await createCrewService({pool,transaction,lockSession,limit});
+  const coinGifts=await createCoinGiftService({pool,transaction,lockSession,limit});
   const friendTrades=await createFriendTradeService({pool,transaction,lockSession,limit});
   const world=await createWorldService({pool,transaction,lockSession,limit});
   let activeRequests = 0;
@@ -642,7 +644,7 @@ export async function createCloudApi({
           403,
         );
       if(path==='/api/adult/game/enter'){assert(req.method==='POST','不支援的方法',405);fields(await readBody(req),[]);send(res,200,await adultGame.enter(req));return;}
-      if(adultContext){path='/api/'+path.slice('/api/adult/game/'.length);assert(['state','command','friends','collections','online-battle','presence','conquest','conquest/reports/read','crew','friend-trades','world','guide','companion-talk','companion-talk/reset','companion-talk/speech','practice','logout','migrate'].some(route=>path==='/api/'+route),'找不到服務',404);}
+      if(adultContext){path='/api/'+path.slice('/api/adult/game/'.length);assert(['state','command','friends','collections','online-battle','presence','conquest','conquest/reports/read','crew','coin-gifts','friend-trades','world','guide','companion-talk','companion-talk/reset','companion-talk/speech','practice','logout','migrate'].some(route=>path==='/api/'+route),'找不到服務',404);}
       if (!adultContext && path.startsWith('/api/adult/')) { await adultEnglish(req,res,path); return; }
       if (path.startsWith('/api/admin/')) { await adminService(req,res,path); return; }
       if (path === '/api/redeem-invite') {
@@ -819,6 +821,7 @@ export async function createCloudApi({
       }
       if(path==='/api/world'&&req.method==='GET'){send(res,200,await world.read(user,new URL(req.url,'http://localhost').searchParams.get('player')));return;}
       if(path==='/api/crew'&&req.method==='GET'){send(res,200,await crew.read(user,new URL(req.url,"http://localhost").searchParams.get("player")));return;}
+      if(path==='/api/coin-gifts'&&req.method==='GET'){send(res,200,await coinGifts.read(user,new URL(req.url,'http://localhost').searchParams.get('player')));return;}
       if(path==='/api/friend-trades'&&req.method==='GET'){const params=new URL(req.url,'http://localhost').searchParams;send(res,200,await friendTrades.read(user,params.get('player'),params.get('friend')));return;}
       if (path === "/api/friends" && req.method === "GET") {
         send(res, 200, await friends(user));
@@ -839,6 +842,7 @@ export async function createCloudApi({
       adultGame.guard(user,path,body);
       if(path==='/api/world'){send(res,200,await world.command(user,body));return;}
       if(path==='/api/crew'){send(res,200,await crew.command(user,body));return;}
+      if(path==='/api/coin-gifts'){send(res,200,await coinGifts.command(user,body));return;}
       if(path==='/api/friend-trades'){send(res,200,await friendTrades.command(user,body));return;}
       if (path === "/api/companion-talk" || path === "/api/companion-talk/reset" || path === "/api/companion-talk/speech") {
         const result = path.endsWith('/reset') ? await voice.reset(user, body) : path.endsWith('/speech') ? await voice.speech(user, body) : await voice.turn(user, body);
