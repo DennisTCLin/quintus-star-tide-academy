@@ -1,4 +1,5 @@
 import rows from './data/g2-math-sanchong113.json';
+import dahu from './data/g2-math-dahu109.json';
 import type {LearningQuestion} from './learning';
 import type {ExamSource} from './exam-sources';
 /** Add provenance without replacing any saved question ID or answer. */
@@ -8,5 +9,7 @@ export function withReviewedGrade2Math(original:LearningQuestion[]):LearningQues
   if(q.id==='mxg2-22eed7dd59041518')return {...q,sourceFamily:'math-g2-consecutive-296-300'};
   return q;
  });
- return [...legacy,...rows.map(row=>({...row,grade:2 as const,course:'math' as const,subject:'math' as const,publisher:'南一' as const,level:1 as const,examSources:row.examSources as ExamSource[],options:row.options.map(text=>({text}))}))];
+ const exams:LearningQuestion[]=[...rows,...dahu].map(row=>({...row,grade:2,course:'math',subject:'math',publisher:'南一',
+  level:('level' in row?row.level:1) as 1|2|3,examSources:row.examSources as ExamSource[],options:row.options.map(text=>({text}))}));
+ return [...legacy,...exams];
 }

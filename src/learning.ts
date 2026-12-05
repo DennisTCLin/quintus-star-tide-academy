@@ -1,4 +1,5 @@
 import { KANGHSUAN_SIX_QUESTIONS } from './kanghsuan-six-guided';
+import { DAHU_SECOND_QUESTIONS } from './dahu-second-guided';
 import { NANYI_FOUR_QUESTIONS } from './nanyi-four-pilot';
 import heshunMathRows from './data/heshun-g4-math-114.json';
 import {FINALS_ROUND6_20261107} from './finals-round6-20261107';
@@ -289,7 +290,7 @@ const heshunMath: LearningQuestion[] = heshunMathRows.map(row => ({
   options: row.options.map(text => ({ text })),
   examSources: row.examSources.map(source => ({ ...source, id: 'g4m20003314' })),
 }));
-LEARNING_BANK.push(...heshunMath, ...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS);
+LEARNING_BANK.push(...heshunMath, ...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS, ...DAHU_SECOND_QUESTIONS);
 LEARNING_BANK.push(...ENGLISH_FOUNDATIONS);
 LEARNING_BANK.push(...GRADE1_TONES_MEDIALS_GENERATED);
 LEARNING_BANK.push(...SCIENCE_INQUIRY_V1);
@@ -313,7 +314,7 @@ export const questionCapacity = (grade: Grade) => [...LEARNING_BANK,...ENGLISH_R
 const questionIndex = new Map([...LEARNING_BANK,...ENGLISH_REPHRASES].map((q) => [q.id, q]));
 export const questionById = (id: string) =>
   questionIndex.get(id) ?? generatedQuestion(id);
-const guidedOriginalIds = new Set([...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS].map(q => q.id));
+const guidedOriginalIds = new Set([...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS, ...DAHU_SECOND_QUESTIONS].map(q => q.id));
 export function selectQuestions(
   grade: Grade,
   course: Course,

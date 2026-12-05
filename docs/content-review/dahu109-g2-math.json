@@ -1,0 +1,280 @@
+{
+  "reviewedAt": "2026-12-05",
+  "source": {
+    "school": "桃園市龜山區大湖國小",
+    "schoolYear": 109,
+    "grade": 2,
+    "semester": 1,
+    "phase": "midterm",
+    "publisher": "南一",
+    "book": "第3冊",
+    "questionSha256": "9b88dceba8f6e5c74c1ada499ed0c3e331c6b64b3973d0074fed873997e0fa0a",
+    "answerSha256": "9906130d3dfe7be0aa10ff962e415f92afdf41e6b875f22537d5716e177befde",
+    "publisherEvidence": "原卷首頁標示南一版第一至第五單元。",
+    "bookAndUnitReferences": [
+      "docs/content-review/finals131-next100-20261107/primary/114-fuan-g2-math-nanyi-book3.txt",
+      "docs/content-review/sanchong113-g2-math/evidence.json"
+    ],
+    "scopeNote": "原卷為歷屆補充。參考教材計畫核對冊次及概念，未沿用歷屆考卷作為孩子本學期的考試範圍。"
+  },
+  "review": "逐頁目視比對題目與答案卷、獨立驗算，並核對改編後的答案、選項與解析。",
+  "questions": [
+    {
+      "id": "mxg2-dahu109-ii-1",
+      "page": 1,
+      "locator": "二-1",
+      "unit": 1,
+      "unitName": "數到300",
+      "answer": 207,
+      "conversion": "連線改編為獨立單選"
+    },
+    {
+      "id": "mxg2-dahu109-ii-2",
+      "page": 1,
+      "locator": "二-2",
+      "unit": 1,
+      "unitName": "數到300",
+      "answer": 195,
+      "conversion": "連線改編為獨立單選"
+    },
+    {
+      "id": "mxg2-dahu109-ii-4",
+      "page": 1,
+      "locator": "二-4",
+      "unit": 1,
+      "unitName": "數到300",
+      "answer": 236,
+      "conversion": "連線改編為獨立單選"
+    },
+    {
+      "id": "mxg2-dahu109-vi-1",
+      "page": 2,
+      "locator": "六-1",
+      "unit": 2,
+      "unitName": "二位數的加法",
+      "answer": ">",
+      "conversion": "算式比較改編為單選"
+    },
+    {
+      "id": "mxg2-dahu109-vi-2",
+      "page": 2,
+      "locator": "六-2",
+      "unit": 2,
+      "unitName": "二位數的加法",
+      "answer": ">",
+      "conversion": "算式比較改編為單選"
+    },
+    {
+      "id": "mxg2-dahu109-vi-3",
+      "page": 2,
+      "locator": "六-3",
+      "unit": 4,
+      "unitName": "二位數的減法",
+      "answer": "=",
+      "conversion": "算式比較改編為單選"
+    },
+    {
+      "id": "mxg2-dahu109-vi-4",
+      "page": 2,
+      "locator": "六-4",
+      "unit": 4,
+      "unitName": "二位數的減法",
+      "answer": "<",
+      "conversion": "算式比較改編為單選"
+    },
+    {
+      "id": "mxg2-dahu109-vii-1",
+      "page": 2,
+      "locator": "七-1",
+      "unit": 2,
+      "unitName": "二位數的加法",
+      "answer": 129,
+      "conversion": "直式與驗算改為數值單選"
+    },
+    {
+      "id": "mxg2-dahu109-vii-2",
+      "page": 2,
+      "locator": "七-2",
+      "unit": 4,
+      "unitName": "二位數的減法",
+      "answer": 48,
+      "conversion": "直式與驗算改為數值單選"
+    },
+    {
+      "id": "mxg2-dahu109-viii-1",
+      "page": 2,
+      "locator": "八-1",
+      "unit": 4,
+      "unitName": "二位數的減法",
+      "answer": 46,
+      "conversion": "應用題改編為數值單選"
+    },
+    {
+      "id": "mxg2-dahu109-viii-2",
+      "page": 2,
+      "locator": "八-2",
+      "unit": 2,
+      "unitName": "二位數的加法",
+      "answer": 137,
+      "conversion": "應用題改編為數值單選；保留原算式並改寫情境"
+    },
+    {
+      "id": "mxg2-dahu109-viii-3",
+      "page": 2,
+      "locator": "八-3",
+      "unit": 4,
+      "unitName": "二位數的減法",
+      "answer": 27,
+      "conversion": "應用題改編為數值單選"
+    }
+  ],
+  "held": [
+    {
+      "locators": "需要圖示的題目（9 題）",
+      "reason": "待準備圖示與在手機驗證圖示及作答。"
+    },
+    {
+      "locators": "八-4",
+      "reason": "原答案卷填 105 公分，依原題 97 ＋ 58 應為 155 公分，先隔離。"
+    },
+    {
+      "locators": "二-3",
+      "reason": "原題數字 380 超出數到300的練習範圍。"
+    },
+    {
+      "locators": "第三大題部分容器題",
+      "reason": "題意依賴容量定義與容器圖示，待補。"
+    }
+  ],
+  "pronunciationEvidence": {
+    "叔叔": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35367&la=0&powerMode=0",
+    "差（相減結果）": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31519&la=0&powerMode=0"
+  },
+  "originalPractice": [
+    {
+      "id": "ny2-dahu-place-value-0",
+      "stage": "worked-example",
+      "answer": 108
+    },
+    {
+      "id": "ny2-dahu-place-value-1",
+      "stage": "foundation",
+      "answer": 142
+    },
+    {
+      "id": "ny2-dahu-place-value-2",
+      "stage": "foundation",
+      "answer": 209
+    },
+    {
+      "id": "ny2-dahu-place-value-3",
+      "stage": "application",
+      "answer": 254
+    },
+    {
+      "id": "ny2-dahu-place-value-4",
+      "stage": "application",
+      "answer": 106
+    },
+    {
+      "id": "ny2-dahu-add-compare-0",
+      "stage": "worked-example",
+      "answer": "<"
+    },
+    {
+      "id": "ny2-dahu-add-compare-1",
+      "stage": "foundation",
+      "answer": 42
+    },
+    {
+      "id": "ny2-dahu-add-compare-2",
+      "stage": "foundation",
+      "answer": ">"
+    },
+    {
+      "id": "ny2-dahu-add-compare-3",
+      "stage": "application",
+      "answer": "第一隊"
+    },
+    {
+      "id": "ny2-dahu-add-compare-4",
+      "stage": "application",
+      "answer": "兩人一樣多"
+    },
+    {
+      "id": "ny2-dahu-sub-compare-0",
+      "stage": "worked-example",
+      "answer": ">"
+    },
+    {
+      "id": "ny2-dahu-sub-compare-1",
+      "stage": "foundation",
+      "answer": 25
+    },
+    {
+      "id": "ny2-dahu-sub-compare-2",
+      "stage": "foundation",
+      "answer": "="
+    },
+    {
+      "id": "ny2-dahu-sub-compare-3",
+      "stage": "application",
+      "answer": "乙班"
+    },
+    {
+      "id": "ny2-dahu-sub-compare-4",
+      "stage": "application",
+      "answer": "兩盒一樣多"
+    },
+    {
+      "id": "ny2-dahu-add-over-100-0",
+      "stage": "worked-example",
+      "answer": 134
+    },
+    {
+      "id": "ny2-dahu-add-over-100-1",
+      "stage": "foundation",
+      "answer": 83
+    },
+    {
+      "id": "ny2-dahu-add-over-100-2",
+      "stage": "foundation",
+      "answer": 116
+    },
+    {
+      "id": "ny2-dahu-add-over-100-3",
+      "stage": "application",
+      "answer": 115
+    },
+    {
+      "id": "ny2-dahu-add-over-100-4",
+      "stage": "application",
+      "answer": 125
+    },
+    {
+      "id": "ny2-dahu-sub-context-0",
+      "stage": "worked-example",
+      "answer": 35
+    },
+    {
+      "id": "ny2-dahu-sub-context-1",
+      "stage": "foundation",
+      "answer": 55
+    },
+    {
+      "id": "ny2-dahu-sub-context-2",
+      "stage": "foundation",
+      "answer": 68
+    },
+    {
+      "id": "ny2-dahu-sub-context-3",
+      "stage": "application",
+      "answer": 51
+    },
+    {
+      "id": "ny2-dahu-sub-context-4",
+      "stage": "application",
+      "answer": 36
+    }
+  ]
+}
