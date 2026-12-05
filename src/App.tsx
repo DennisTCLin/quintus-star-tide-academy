@@ -1,3 +1,4 @@
+import PlayerMailbox from './PlayerMailbox';
 import CoinGifts from './CoinGifts';
 import{adultSessionStatus}from'./adult/session-status';
 import WorldLobby from './WorldLobby';
@@ -5,7 +6,6 @@ import CharacterPortrait from './CharacterPortrait';
 import FriendTrades from './FriendTrades';
 import {AdultGameContext} from './adult/game-context';
 import CrewPanel from './CrewPanel';
-import ConquestRaidNotice from './ConquestRaidNotice';
 import StoryCinemaEntry from './StoryCinemaEntry';
 import { storyFromSearch, type StoryId } from './story-films';
 import { useSharedConquest } from './conquest-cloud';
@@ -294,6 +294,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
     [busy, setBusy] = useState(false),
     [chooser, setChooser] = useState(false),
     [coursePicker, setCoursePicker] = useState(false);
+  const [mailboxOpen,setMailboxOpen]=useState(false);
   const [giftTarget,setGiftTarget]=useState<string|null>(null);
   const [moreNav, setMoreNav] = useState(false);
   const [conquestDestination, setConquestDestination] = useState<ConquestDestination>({});
@@ -1059,7 +1060,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
   const harborAction = isAdult?(adult?.learning.snapshot?.state.session&&!adult.learning.snapshot.state.session.complete?"繼續英文挑戰":"選一座英文島出發"):departure!.action;
   const harborHint = isAdult?"學英文、養夥伴，和家人一起航向星海。":departure!.hint;
   const companionPageQuiet = (isAdult&&page==="learn") || !!quizPreparing || page === "review" || page === "cinema" || page === "leaderboard" || page === "battle" || page === "conquest" || companionQuiet(page, !!quizCombatActive, arenaCombatActive, false);
-  const companionOverlay = !!(giftTarget!==null || moreNav || viewCollection || chooser || coursePicker || pickedPet || leave || handoff || islandChoice);
+  const companionOverlay = !!(mailboxOpen || giftTarget!==null || moreNav || viewCollection || chooser || coursePicker || pickedPet || leave || handoff || islandChoice);
   const companion = <TideglowCompanion mascot={mascot} key={`${cloud.state.csrf}:${id}`} player={id} csrf={cloud.state.csrf} name={player.name} grade={grade} facts={guideFacts(p)} petName={petById(p.equipped)?.name}
             reduced={battleReducedMotion} online={cloud.online} onReady={requestLearning} page={page} completed={page === 'learn' && !!run && run.status !== 'active'}
             courseName={run ? COURSES[grade].find(c => c.id === run.course)?.name : undefined}
@@ -1113,6 +1114,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
               <span title="星願券">
                 🎟️ <b>{p.tickets}</b>
               </span>
+              <PlayerMailbox key={`mail:${cloud.state.username}:${id}:${cloud.state.csrf}`} player={id} csrf={cloud.state.csrf} enabled={!socialQuiet} reduced={battleReducedMotion} controller={sharedConquest} onArrival={()=>void cloud.refresh()} onHistory={()=>setGiftTarget('')} onOpenChange={setMailboxOpen}/>
             </div>
             <ReadAloud grade={readingGrade}><button data-read-aloud
               className="voice-button"
@@ -1122,7 +1124,6 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
               🔊
             </button></ReadAloud>
           </header>
-          {page !== "home" && page !== "conquest" && page !== "learn" && page !== "review" && <ConquestRaidNotice key={`${player.id}:${page}`} controller={sharedConquest} onOpen={() => { setConquestDestination({ reports: true }); navigate("conquest"); }} />}
           {page === "home" && (!isAdult||cloud.state.learner?.socialApproved) && <ConquestHomeEntry compact controller={sharedConquest} key={`${cloud.state.username}:${id}`} account={cloud.state.username} player={id} name={player.name} onEnter={destination => { setConquestDestination(destination); navigate("conquest"); }} />}
           {page === "home" && <section id="harbor-departure" className="harbor-departure" aria-labelledby="harbor-departure-title" tabIndex={-1}>
             <CharacterPortrait characterId={pet.id} src={pet.thumbnail ?? pet.image} paused={battleReducedMotion} alt="同行夥伴" />
@@ -1200,7 +1201,6 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
                   <button onClick={()=>navigate("lottery")}><NavIcon name="lottery"/><b>扭蛋</b></button>
                   <button onClick={()=>navigate("territory")}><NavIcon name="territory"/><b>我的家</b></button>
                 </div>
-                <ConquestRaidNotice key={player.id} controller={sharedConquest} onOpen={() => { setConquestDestination({ reports: true }); navigate("conquest"); }} />
                 {!isAdult&&<StudyEntry summary={cloud.state.studySummaries?.[id]} session={p.learning.study?.session} disabled={busy || !cloud.online} onStart={mode => void beginReview(mode)} onFinish={() => { void change({ type: "review-finish", player: id, sessionId: p.learning.study?.session?.id }); }} />}
                 <TrainingPanel adultToday={isAdult?(p.milestones.awardedByDay[cloud.state.day]?.length??0):undefined} key={id} profile={p} day={cloud.state.day} online={cloud.online} busy={busy}
                   onSelect={pet => change<boolean>({ type: "equip", player: id, pet })}

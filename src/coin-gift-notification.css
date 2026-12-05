@@ -1,0 +1,36 @@
+.coin-gift-celebration { position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:16px 12px 12px; }
+.gift-coin-emblem { position:relative;margin:8px auto 24px;display:grid;place-items:center;width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#fff6b1,#f4bc38);border:6px double #c98516;color:#92600f;font-size:50px;box-shadow:0 0 45px #ffd46a44;animation:gift-coin-pop .7s ease-out both; }
+.coin-gift-celebration .gift-sender { font-size:21px;overflow-wrap:anywhere; }
+.coin-gift-celebration .gift-sender strong { color:#a7fff2; }
+.coin-gift-celebration .gift-amount { display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:10px;margin:14px 0;color:#ffe398; }
+.gift-amount strong { font-size:clamp(28px,8vw,48px);line-height:1.3;overflow-wrap:anywhere;max-width:100%; }
+.gift-celebration-actions { display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:24px; }
+.gift-celebration-actions button { min-height:48px; }
+.coin-gift-celebration .gift-more { font-size:14px;color:#bfdbe4; }
+.gift-coin-rain { position:absolute;inset:0;pointer-events:none;z-index:-1; }
+.gift-coin-rain i { position:absolute;top:-30px;left:calc(var(--n)*8% + 2%);font-style:normal;color:#ffe592;font-size:22px;animation:gift-coin-fall 1.6s calc(var(--n)*.055s) ease-in both; }
+@keyframes gift-coin-pop { from {transform:scale(.6) rotate(-15deg);opacity:0} to {transform:scale(1) rotate(0);opacity:1} }
+@keyframes gift-coin-fall { from {transform:translateY(0) rotate(0);opacity:0} 15% {opacity:.9} to {transform:translateY(340px) rotate(180deg);opacity:0} }
+.coin-gift-celebration.is-still .gift-coin-rain { display:none; }
+.coin-gift-celebration.is-still .gift-coin-emblem { animation:none; }
+@media(prefers-reduced-motion:reduce) { .gift-coin-rain {display:none} .gift-coin-emblem {animation:none} }
+.player-mailbox { flex:none; }
+.family-app .mailbox-trigger { position:relative;display:grid;place-items:center;width:44px;min-height:40px;padding:8px; }
+.mailbox-trigger svg { width:24px;height:24px; }
+.mailbox-count { position:absolute;right:-3px;top:-5px;border-radius:12px;padding:1px 5px;background:#f4d78a;color:#143044;font-size:11px;line-height:1.5; }
+.family-app.game-first-ui.home-page .wallet { flex-wrap:wrap!important;row-gap:4px; }
+.player-mailbox .social-dialog { font-size:16px;font-weight:400; }
+.mailbox-tabs { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px; }
+.mailbox-tabs button[aria-pressed="true"] { border-color:#f4d78a;color:#ffe398; }
+.family-app .mailbox-gift-letter { display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:18px;margin:12px 0;background:#10394a; }
+.mailbox-gift-letter > span:first-child { font-size:36px; }
+.mailbox-gift-letter > span:last-child { min-width:0;overflow-wrap:anywhere; }
+.mailbox-gift-letter strong,.mailbox-gift-letter small { display:block; }
+.mailbox-gift-letter small { margin-top:8px;color:#a9e7db; }
+.mailbox-history { margin-top:18px; }
+.player-mailbox .cq-raid { margin:0;padding:12px; }
+.player-mailbox .cq-raid h2 { font-size:21px; }
+.mailbox-defense-help { margin-block:12px; }
+.player-mailbox .cq-raid-report summary { overflow-wrap:anywhere; }
+.player-mailbox .social-dialog .social-scroll-body { max-height:70vh;overflow:auto; }
+.player-mailbox .cq-read-reports { background:#f4d78a;color:#123244;border-color:#ffe5a8; }

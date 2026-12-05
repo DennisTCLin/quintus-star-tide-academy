@@ -1,0 +1,32 @@
+[
+  {
+    "width": 320,
+    "engine": "chromium",
+    "motion": "no-preference",
+    "noAutomaticPopup": true,
+    "reportsOnlyInMailbox": 30,
+    "senderAndAmount": true,
+    "ackReloadAndLostResponse": true,
+    "currencyUnchanged": true
+  },
+  {
+    "width": 820,
+    "engine": "webkit",
+    "motion": "no-preference",
+    "noAutomaticPopup": true,
+    "reportsOnlyInMailbox": 30,
+    "senderAndAmount": true,
+    "ackReloadAndLostResponse": true,
+    "currencyUnchanged": true
+  },
+  {
+    "width": 390,
+    "engine": "webkit",
+    "motion": "reduce",
+    "noAutomaticPopup": true,
+    "reportsOnlyInMailbox": 30,
+    "senderAndAmount": true,
+    "ackReloadAndLostResponse": true,
+    "currencyUnchanged": true
+  }
+]
