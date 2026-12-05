@@ -25,7 +25,7 @@ export type Tile = {
   guards: Guard[]; owner: string | null; shieldUntil: number; shieldStartsAt?: number; capturedAt?: number; commander?: string;
 };
 export type ConquestState = {
-  schema: 2; npcRaids?: NpcRaidProgress; raidReports?: RaidReport[]; raidReadIds?: string[]; playerId?: string; shared?: boolean; enrollment?: Enrollment; updatedAt: number; units: Record<string, Guard>; inventory: Inventory; season: string; energy: number; tiles: Tile[]; credited: string[];
+  schema: 2; rallyReserved?: string; npcRaids?: NpcRaidProgress; raidReports?: RaidReport[]; raidReadIds?: string[]; playerId?: string; shared?: boolean; enrollment?: Enrollment; updatedAt: number; units: Record<string, Guard>; inventory: Inventory; season: string; energy: number; tiles: Tile[]; credited: string[];
   log: string[]; lastBattle: BattleResult | null;
 };
 export type Hit = { round: number; side: -1 | 1; source: string; target: string; damage: number; hp: number; knockedOut: boolean };
@@ -137,6 +137,7 @@ export function ensureSeason(state: ConquestState, now: number) {
   return advanceConquest(fresh, now);
 }
 export function deploymentBlock(state: ConquestState, guard: Guard, tileId?: string) {
+  if (state.rallyReserved === guard.id) return '這位夥伴正在集結，請先撤回。';
   const location = stationed(state, guard.id);
   if (location && location.id !== tileId) return `已駐守${location.name}，請先撤回。`;
   if (!alive(currentUnit(state, guard))) return '倒地休養中，恢復至 20% 血量才能派遣。';

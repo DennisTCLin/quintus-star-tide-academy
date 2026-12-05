@@ -1,4 +1,5 @@
 import {conquestPublicIdentities,publicConquestState} from './world-identity.mjs';
+import { ensureRallies, rallyReservation, rallyService } from './conquest-rallies.mjs';
 import { randomUUID, createHash } from 'node:crypto';
 import { ensureSchema } from './schema-migration.mjs';
 import { collectionIdentity } from './player-collections.mjs';
@@ -17,6 +18,8 @@ export async function createConquestService({ pool, transaction, lockSession, as
   `);
   await ensureSchema(pool, 'conquest-npc-clock-v1', `CREATE TABLE IF NOT EXISTS conquest_npc_clock(id text PRIMARY KEY,last_tick_at bigint NOT NULL,last_raid_at bigint NOT NULL DEFAULT 0);`);
   await ensureSchema(pool, 'conquest-npc-territory-v1', `ALTER TABLE conquest_npc_clock ADD COLUMN IF NOT EXISTS last_expansion_at bigint;`);
+  await ensureRallies(pool);
+  const rallies = rallyService({transaction,lockSession});
   const scope = (user,player) => {
     assert(PLAYERS.some(p=>p.id===player),'請先選擇航海員',400);
     assert(!user.member_id || user.player_id===player,'只能操作自己的群島領地',403);
@@ -77,16 +80,17 @@ export async function createConquestService({ pool, transaction, lockSession, as
     identities.set(NPC_FACTION.id,{name:NPC_FACTION.name,profile:'npc',avatarKey:'npc'});
     return identities;
   }
-  function snapshot(context) {
+  function snapshot(context, reserved = null) {
     const {world,rows,me,now}=context;
     assert(me,'找不到群島玩家資料',409);
     const identities=projectionIdentities(rows);
     const tiles=world.tiles.map(tile=>({...tile,ownerInfo:tile.owner?identities.get(tile.owner):undefined}));
     const players=rows.filter(row=>row.current.enrollment).map(row=>({id:row.id,...identities.get(row.id),allianceId:row.current.enrollment.allianceId,heroId:row.current.enrollment.heroId,count:tiles.filter(t=>t.owner===row.id).length,defense:tiles.filter(t=>t.owner===row.id).reduce((sum,t)=>sum+conquestPower(t.guards),0)}));
-    return {serverNow:now,revision:Number(world.revision),me:me.id,state:publicConquestState({...me.current,tiles,lastBattle:null},identities),collection:{owned:me.profile?.owned??{},growthXp:me.profile?.growth?.xp??{}},players};
+    return {serverNow:now,revision:Number(world.revision),me:me.id,state:publicConquestState({...me.current,tiles,lastBattle:null,...(reserved?{rallyReserved:reserved}:{})},identities),collection:{owned:me.profile?.owned??{},growthXp:me.profile?.growth?.xp??{}},players};
   }
   const allowed = {join:['alliance','hero'],claim:['tileId','team','commander','expectedCost'],reinforce:['tileId','team','commander'],abandon:['tileId'],station:['tileId','unitId'],recall:['tileId','unitId'],craft:['remedy'],heal:['unitId','remedy']};
   return {
+    rallies,
     // No auth/session or HTTP call is needed. Share the existing world lock with
     // PvP, healing and learning; never acquire account/learning locks from here.
     tickNpcRaids: async () => transaction(async db => {
@@ -112,7 +116,7 @@ export async function createConquestService({ pool, transaction, lockSession, as
         ON CONFLICT(id) DO UPDATE SET last_tick_at=EXCLUDED.last_tick_at,last_raid_at=CASE WHEN EXCLUDED.last_raid_at>0 THEN EXCLUDED.last_raid_at ELSE conquest_npc_clock.last_raid_at END,last_expansion_at=COALESCE(EXCLUDED.last_expansion_at,conquest_npc_clock.last_expansion_at)`,[now,raids ? now : 0,expansion ? now : null]);
       return {raids,expansions:expansion ? 1 : 0,at:now};
     }),
-    read: async(user,player)=>{scope(user,player);return transaction(async db=>{await lockSession(db,user);return snapshot(await load(db,user,player,Date.now()));});},
+    read: async(user,player)=>{scope(user,player);return transaction(async db=>{await lockSession(db,user);const ctx=await load(db,user,player,Date.now());return snapshot(ctx,await rallyReservation(db,ctx.me?.member_id,ctx.now));});},
     markReportsRead: async(user,body)=>{
       assert(body&&typeof body==='object'&&!Array.isArray(body)&&Object.keys(body).every(k=>['player','reportIds'].includes(k)),'操作無效',400);
       scope(user,body.player);
@@ -138,8 +142,9 @@ export async function createConquestService({ pool, transaction, lockSession, as
       return transaction(async db=>{
         await lockSession(db,user);
         const context=await load(db,user,body.player,Date.now()),{world,me,rows,now}=context;
+        const reserved=await rallyReservation(db,me.member_id,now);
         const hash=digest(body),old=(await db.query('SELECT payload_hash,result FROM conquest_commands WHERE player_id=$1 AND id=$2',[me.id,body.commandId])).rows[0];
-        if(old){assert(old.payload_hash===hash,'操作識別碼已使用，請勿更改內容',409);return {...snapshot(context),result:{...old.result,state:publicConquestState(old.result.state,projectionIdentities(rows))},replayed:true};}
+        if(old){assert(old.payload_hash===hash,'操作識別碼已使用，請勿更改內容',409);return {...snapshot(context,reserved),result:{...old.result,state:publicConquestState(old.result.state,projectionIdentities(rows))},replayed:true};}
         assert(body.season===world.season&&body.revision===Number(world.revision),'群島戰況已更新，請重新查看後操作',409);
         let next;
         const tile=world.tiles.find(t=>t.id===body.tileId),defender=tile?.owner&&rows.find(r=>r.id===tile.owner);
@@ -147,6 +152,8 @@ export async function createConquestService({ pool, transaction, lockSession, as
           if(body.type==='join')next=enrollConquest(me.current,me.id,body.alliance,body.hero,me.profile.owned,now);
           else {
             assert(validEnrollment(me.current.enrollment),'請先選擇聯盟與英雄',400);
+            if(reserved && (['claim','reinforce'].includes(body.type) && body.team?.includes(reserved) || body.type==='station' && body.unitId===reserved))
+              assert(false,'這位夥伴正在集結，請先撤回。',409);
             const {player,commandId,revision,...action}=body;
             next=conquestAct(me.current,me.id,action,me.roster,now,true);
           }
@@ -167,7 +174,7 @@ export async function createConquestService({ pool, transaction, lockSession, as
         // Original outcome is immutable even if a retry happens after another player attacks.
         const result={state:{...me.current,tiles:world.tiles},occurredAt:now};
         await db.query('INSERT INTO conquest_commands(player_id,id,payload_hash,result) VALUES($1,$2,$3,$4)',[me.id,body.commandId,hash,JSON.stringify(result)]);
-        return {...snapshot(context),result:{...result,state:publicConquestState(result.state,projectionIdentities(rows))},replayed:false};
+        return {...snapshot(context,reserved),result:{...result,state:publicConquestState(result.state,projectionIdentities(rows))},replayed:false};
       });
     },
     syncAccount:async(db,user,player)=>{

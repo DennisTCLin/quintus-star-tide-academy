@@ -1,0 +1,65 @@
+{
+  "steps": [
+    "rally_host bottom second tab 群島",
+    "rally_host opened weekly target 沉星哨站",
+    "rally_guest bottom second tab 群島",
+    "rally_guest opened weekly target 沉星哨站",
+    "guest solved adapted math questions through UI for 2 crates",
+    "guest contributed and closed Chromium context",
+    "captain launched with offline guest; report 5c400760-610d-40b6-8731-de2e171a6cca",
+    "rally_guest bottom second tab 群島",
+    "rally_guest opened weekly target 沉星哨站",
+    "fresh guest context rendered the same report and full payload"
+  ],
+  "widths": [
+    {
+      "guest phone joined": {
+        "viewport": 390,
+        "root": 390,
+        "left": 16,
+        "right": 374
+      }
+    },
+    {
+      "guest phone returned": {
+        "viewport": 390,
+        "root": 390,
+        "left": 15,
+        "right": 375
+      }
+    }
+  ],
+  "reportText": "沉星哨站 · 已點亮燈塔 · 2026-11-30\n✦\n燈塔徽記\n\n全隊戰力 4，據點防守力 4。全隊獲得本週燈塔徽記。\n\n隊長\n潮光獸 · 戰力 2\n隊員 2\n補給 2 箱 · 戰力 2",
+  "sharedReport": {
+    "at": 1796452729787,
+    "id": "5c400760-610d-40b6-8731-de2e171a6cca",
+    "won": true,
+    "week": "2026-11-30",
+    "power": 4,
+    "target": "沉星哨站",
+    "defense": 4,
+    "members": [
+      {
+        "seat": 1,
+        "unit": {
+          "id": "tideglow",
+          "name": "潮光獸",
+          "power": 2
+        },
+        "crates": 0
+      },
+      {
+        "seat": 2,
+        "unit": null,
+        "crates": 2
+      }
+    ]
+  },
+  "errors": [],
+  "browser": "158.0.8127.108",
+  "sourceDatabaseReportMatches": true,
+  "headingColors": {
+    "text": "rgb(255, 241, 201)",
+    "background": "rgb(16, 53, 66)"
+  }
+}

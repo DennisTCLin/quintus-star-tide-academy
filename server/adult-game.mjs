@@ -1,3 +1,4 @@
+import { creditSupply } from './conquest-rallies.mjs';
 import {randomBytes,randomUUID,randomInt,createHash} from 'node:crypto';
 import {ensureSchema} from './schema-migration.mjs';
 import {passwordHash} from './credentials.mjs';
@@ -81,7 +82,11 @@ export async function createAdultGameService({pool,transaction,adultAuth,publicS
   p.adultAdventure={...(legacyCourse?{legacy:true}:{}),sessionId:session.id,companion:run.companion,outcome:run.outcome,earned:run.earned_answers,rewarded:!!run.rewarded,encounter:publicEncounter};changed=true;
   if(changed){family.revision++;await db.query('UPDATE game_states SET family=$2,verified=$3,updated_at=now() WHERE account_id=$1',[user.id,validateFamily(family),row.verified]);if(enrollment.approved_at)await conquest.syncAccount(db,{...user,member_id:user.id,player_id:slot,adult_id:user.id},slot);}
   // Private energy follows the same first daily independent answer gate; no duplicate reward endpoint.
-  if(enrollment.approved_at&&command.type==='answer'&&delta>0)await conquest.credit(db,{...user,member_id:user.id,player_id:slot},slot,`adult:${day}:${answeredId}`,true,Date.now());
+  if(enrollment.approved_at&&command.type==='answer'&&delta>0){
+   const now=Date.now();
+   await conquest.credit(db,{...user,member_id:user.id,player_id:slot},slot,`adult:${day}:${answeredId}`,true,now);
+   await creditSupply(db,user,slot,`adult:${answeredId}`,now);
+  }
  }
  function practiceQuestion(id,revealed=false){
   const q=exerciseById(id);need(q?.options,'找不到成人英文題目',409);

@@ -1,0 +1,12 @@
+.weekly-rally{margin:12px 0;background:#103542;color:#f5f1dc;border:1px solid #648f90;border-radius:12px;overflow:hidden}
+.weekly-rally .rally-entry{display:flex;justify-content:space-between;gap:1rem;align-items:center;width:100%;text-align:left;background:#143e4b;color:#fff2cf;border:0;padding:16px 20px}
+.rally-entry span{display:grid;gap:3px}.rally-entry strong{font-size:1.25rem}.rally-entry small{color:#c4ddd8}
+.rally-entry b{color:#a5f4dd}.rally-dock{padding:0 20px 20px}
+.family-app .cq-game .weekly-rally .rally-dock p{color:#d4e7e2;line-height:1.6}.family-app .cq-game .weekly-rally h2,.family-app .cq-game .weekly-rally h3{color:#fff1c9}
+.rally-dock button,.rally-dock select{background:#193e4a;color:#f8f2d9;border:1px solid #81b2ae;border-radius:8px;min-height:44px;padding:7px 12px;margin:3px}
+.rally-dock button.rally-primary{background:#fadd9d;color:#173641;font-weight:700}.rally-dock button:disabled{opacity:.55}
+.rally-dock fieldset{padding:10px;border:1px solid #618687}.rally-dock fieldset label{display:inline-flex;align-items:center;min-height:44px;margin-right:12px;gap:6px}
+.rally-actions,.rally-invite,.rally-dock li{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.rally-dock ul{padding:0;list-style:none}.rally-dock li{justify-content:space-between;padding:7px 0;border-bottom:1px solid #40616b}
+.rally-reports summary{cursor:pointer;padding:12px 0}.rally-confirm{border-left:3px solid #fadd9d;padding-left:12px}
+.rally-badge{display:inline-flex;align-items:center;gap:8px;color:#ffe0a1;padding:5px 12px;border:1px solid #bd9757;border-radius:18px;background:#314240}.rally-badge span{color:#ffd36d}
