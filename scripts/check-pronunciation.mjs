@@ -19,6 +19,7 @@ function scan(dir) {
   }
 }
 scan('src');
+for (const match of readFileSync('src/data/g2-math-dahu109.json', 'utf8').matchAll(/[\u3400-\u9fff]+/gu)) runs.add(match[0]);
 const lessons = [...garden.themes.flatMap(t => t.items), ...garden.tones, ...garden.medials, ...garden.pairs];
 for (const lesson of lessons) runs.add(lesson.word);
 const validSyllable = /^(?:˙[ㄅ-ㄩ]+|[ㄅ-ㄩ]+[ˊˇˋ]?)$/u;
@@ -59,6 +60,8 @@ for (const [word,expected] of Object.entries(read('src/data/paper-context-readin
   if (JSON.stringify(dictionary.phrases[word]) !== JSON.stringify(expected)) failures.push(`Exact paper context reading changed: ${word}`);
 for (const [word,expected] of Object.entries(read('src/data/adaptive-reading-overrides.json')))
   if (JSON.stringify(dictionary.phrases[word]) !== JSON.stringify(expected)) failures.push(`Adaptive reading changed: ${word}`);
+for (const [word,expected] of Object.entries(read('src/data/dahu109-reading-overrides.json')))
+  if (JSON.stringify(dictionary.phrases[word]) !== JSON.stringify(expected)) failures.push(`Dahu reading changed: ${word}`);
 if (failures.length) {
   console.error([...new Set(failures)].join('\n'));
   console.error('Review new text against Taiwan MOE readings, update reviewed context rules, then regenerate with scripts/build-zhuyin.py.');

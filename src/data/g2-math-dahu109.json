@@ -1,0 +1,278 @@
+[
+  {
+    "id": "mxg2-dahu109-ii-1",
+    "prompt": "「二百零七」寫成數字是多少？",
+    "options": [
+      "270",
+      "207",
+      "217"
+    ],
+    "answer": 1,
+    "hint": "二百是 200，零表示十位沒有數量，個位是 7。",
+    "explanation": "200 ＋ 7 ＝ 207。",
+    "level": 1,
+    "skill": "place-value",
+    "sourceFamily": "dahu109-ii-1",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 1,
+        "locator": "二-1",
+        "kind": "連線改編為獨立單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-ii-2",
+    "prompt": "「一百九十五」寫成數字是多少？",
+    "options": [
+      "159",
+      "105",
+      "195"
+    ],
+    "answer": 2,
+    "hint": "把一百、九十和五分開。",
+    "explanation": "100 ＋ 90 ＋ 5 ＝ 195。",
+    "level": 1,
+    "skill": "place-value",
+    "sourceFamily": "dahu109-ii-2",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 1,
+        "locator": "二-2",
+        "kind": "連線改編為獨立單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-ii-4",
+    "prompt": "「二百三十六」寫成數字是多少？",
+    "options": [
+      "236",
+      "263",
+      "206"
+    ],
+    "answer": 0,
+    "hint": "先找百位，再找十位和個位。",
+    "explanation": "200 ＋ 30 ＋ 6 ＝ 236。",
+    "level": 1,
+    "skill": "place-value",
+    "sourceFamily": "dahu109-ii-4",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 1,
+        "locator": "二-4",
+        "kind": "連線改編為獨立單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-vi-1",
+    "prompt": "34 ○（15 ＋ 16），○ 裡應填哪個符號？",
+    "options": [
+      "<",
+      "=",
+      ">"
+    ],
+    "answer": 2,
+    "hint": "先算括號裡的加法，再比大小。",
+    "explanation": "15 ＋ 16 ＝ 31，34 比 31 大，所以填 ＞。",
+    "level": 2,
+    "skill": "add",
+    "sourceFamily": "dahu109-vi-1",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 2,
+        "locator": "六-1",
+        "kind": "算式比較改編為單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-vi-2",
+    "prompt": "（35 ＋ 18）○ 52，○ 裡應填哪個符號？",
+    "options": [
+      ">",
+      "<",
+      "="
+    ],
+    "answer": 0,
+    "hint": "先算 35 加 18，再和 52 比。",
+    "explanation": "35 ＋ 18 ＝ 53，53 比 52 大，所以填 ＞。",
+    "level": 2,
+    "skill": "add",
+    "sourceFamily": "dahu109-vi-2",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 2,
+        "locator": "六-2",
+        "kind": "算式比較改編為單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-vi-3",
+    "prompt": "20 ○（32 － 12），○ 裡應填哪個符號？",
+    "options": [
+      "<",
+      "=",
+      ">"
+    ],
+    "answer": 1,
+    "hint": "先算括號裡的減法。",
+    "explanation": "32 － 12 ＝ 20，兩邊一樣大，所以填 ＝。",
+    "level": 2,
+    "skill": "sub",
+    "sourceFamily": "dahu109-vi-3",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 2,
+        "locator": "六-3",
+        "kind": "算式比較改編為單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-vi-4",
+    "prompt": "（60 － 19）○ 43，○ 裡應填哪個符號？",
+    "options": [
+      ">",
+      "<",
+      "="
+    ],
+    "answer": 1,
+    "hint": "可以先減 20，再加回多減的 1。",
+    "explanation": "60 － 19 ＝ 41，41 比 43 小，所以填 ＜。",
+    "level": 3,
+    "skill": "sub",
+    "sourceFamily": "dahu109-vi-4",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 2,
+        "locator": "六-4",
+        "kind": "算式比較改編為單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-vii-1",
+    "prompt": "49 ＋ 80 ＝ 多少？",
+    "options": [
+      "129",
+      "119",
+      "139"
+    ],
+    "answer": 0,
+    "hint": "先相加十位的 40 和 80，再把 9 加回去。",
+    "explanation": "40 ＋ 80 ＝ 120，120 ＋ 9 ＝ 129。",
+    "level": 3,
+    "skill": "add",
+    "sourceFamily": "dahu109-vii-1",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 2,
+        "locator": "七-1",
+        "kind": "直式與驗算改為數值單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-vii-2",
+    "prompt": "87 － 39 ＝ 多少？",
+    "options": [
+      "58",
+      "52",
+      "48"
+    ],
+    "answer": 2,
+    "hint": "可以先減 40，再把多減的 1 加回來。",
+    "explanation": "87 － 40 ＝ 47，47 ＋ 1 ＝ 48。",
+    "level": 3,
+    "skill": "sub",
+    "sourceFamily": "dahu109-vii-2",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 2,
+        "locator": "七-2",
+        "kind": "直式與驗算改為數值單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-viii-1",
+    "prompt": "小雨烤了 70 片餅乾，送出 24 片，還剩幾片？",
+    "options": [
+      "44 片",
+      "46 片",
+      "54 片"
+    ],
+    "answer": 1,
+    "hint": "總共有 70 片。求剩下的數量，要減掉送出的 24 片。",
+    "explanation": "70 － 20 ＝ 50，50 － 4 ＝ 46，所以還剩 46 片。",
+    "level": 3,
+    "skill": "sub",
+    "sourceFamily": "dahu109-viii-1",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 2,
+        "locator": "八-1",
+        "kind": "應用題改編為數值單選"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-viii-2",
+    "prompt": "校慶攤位上午賣出 65 杯果汁，下午賣出 72 杯。一共賣出幾杯？",
+    "options": [
+      "127 杯",
+      "147 杯",
+      "137 杯"
+    ],
+    "answer": 2,
+    "hint": "「一共」是把上午和下午賣出的杯數合起來。",
+    "explanation": "65 ＋ 72 ＝ 137，所以一共賣出 137 杯。",
+    "level": 3,
+    "skill": "add",
+    "sourceFamily": "dahu109-viii-2",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 2,
+        "locator": "八-2",
+        "kind": "應用題改編為數值單選；保留原算式並改寫情境"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-dahu109-viii-3",
+    "prompt": "林叔叔今年 55 歲，小佳比他小 28 歲。小佳今年幾歲？",
+    "options": [
+      "27 歲",
+      "33 歲",
+      "37 歲"
+    ],
+    "answer": 0,
+    "hint": "小佳比林叔叔小 28 歲，要從 55 減掉 28。",
+    "explanation": "55 － 20 ＝ 35，35 － 8 ＝ 27，所以小佳今年 27 歲。",
+    "level": 3,
+    "skill": "sub",
+    "sourceFamily": "dahu109-viii-3",
+    "examSources": [
+      {
+        "id": "g2mndahu109",
+        "page": 2,
+        "locator": "八-3",
+        "kind": "應用題改編為數值單選"
+      }
+    ]
+  }
+]

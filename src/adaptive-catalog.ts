@@ -1,4 +1,5 @@
 import { KANGHSUAN_SIX_TOPICS } from './kanghsuan-six-guided';
+import { DAHU_SECOND_TOPICS } from './dahu-second-guided';
 import type { Publisher, SchoolId } from './school-curriculum';
 import { NANYI_FOUR_TOPICS } from './nanyi-four-pilot';
 import { LEARNING_BANK, questionById, type LearningQuestion, type Grade, type Course } from './learning';
@@ -98,6 +99,10 @@ for (const {key,title,lesson,example,practice,application,exam,prerequisite} of 
 for (const {key,title,lesson,example,practice,application} of KANGHSUAN_SIX_TOPICS) {
   LEARNING_TOPICS.push({id:`6:chinese:${key}`,grade:6,course:'chinese',title,lesson,questions:practice,
     guided:{example,publisher:'康軒',school:'jianan',application}});
+}
+for (const {key,title,lesson,example,practice,application,exam,prerequisite} of DAHU_SECOND_TOPICS) {
+  LEARNING_TOPICS.push({id:`2:math:${key}`,grade:2,course:'math',title,lesson,questions:[...practice,...application,...exam],
+    prerequisite,guided:{example,publisher:'南一',application}});
 }
 export const TOPIC_BY_ID = Object.fromEntries(LEARNING_TOPICS.map(t=>[t.id,t]));
 const QUESTION_TOPIC = new Map<string,LearningTopic>();
