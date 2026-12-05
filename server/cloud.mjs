@@ -644,7 +644,7 @@ export async function createCloudApi({
           403,
         );
       if(path==='/api/adult/game/enter'){assert(req.method==='POST','不支援的方法',405);fields(await readBody(req),[]);send(res,200,await adultGame.enter(req));return;}
-      if(adultContext){path='/api/'+path.slice('/api/adult/game/'.length);assert(['state','command','friends','collections','online-battle','presence','conquest','conquest/reports/read','crew','coin-gifts','coin-gifts/notifications','coin-gifts/read','friend-trades','world','guide','companion-talk','companion-talk/reset','companion-talk/speech','practice','logout','migrate'].some(route=>path==='/api/'+route),'找不到服務',404);}
+      if(adultContext){path='/api/'+path.slice('/api/adult/game/'.length);assert(['state','command','friends','collections','online-battle','presence','conquest','conquest/reports/read','crew','coin-gifts','coin-gifts/notifications','coin-gifts/read','coin-gifts/read-all','friend-trades','world','guide','companion-talk','companion-talk/reset','companion-talk/speech','practice','logout','migrate'].some(route=>path==='/api/'+route),'找不到服務',404);}
       if (!adultContext && path.startsWith('/api/adult/')) { await adultEnglish(req,res,path); return; }
       if (path.startsWith('/api/admin/')) { await adminService(req,res,path); return; }
       if (path === '/api/redeem-invite') {
@@ -843,6 +843,7 @@ export async function createCloudApi({
       adultGame.guard(user,path,body);
       if(path==='/api/world'){send(res,200,await world.command(user,body));return;}
       if(path==='/api/crew'){send(res,200,await crew.command(user,body));return;}
+      if(path==='/api/coin-gifts/read-all'){send(res,200,await coinGifts.markAllRead(user,body));return;}
       if(path==='/api/coin-gifts/read'){send(res,200,await coinGifts.markRead(user,body));return;}
       if(path==='/api/coin-gifts'){send(res,200,await coinGifts.command(user,body));return;}
       if(path==='/api/friend-trades'){send(res,200,await friendTrades.command(user,body));return;}

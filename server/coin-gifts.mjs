@@ -16,13 +16,22 @@ export async function createCoinGiftService({pool,transaction,lockSession,limit}
   return {balance:family?.profiles[me.player_id]?.coins??0,friends:peers.filter(p=>!contacts.get(p.id)?.hidden).map(p=>({key:contacts.get(p.id)?.key??p.id,name:contacts.get(p.id)?.name??p.display_name})),gifts:rows.map(r=>{const incoming=r.recipient===me.id,c=contacts.get(incoming?r.sender:r.recipient);return{id:r.receipt_id,incoming,name:c?.hidden?'星海航海員':c?.name??(incoming?r.saved_sender_name:r.saved_recipient_name),amount:Number(r.amount),createdAt:r.created_at.toISOString()};})};
  }
  async function notifications(db,me){
-  const r=(await db.query('SELECT *,count(*) OVER() AS unread_count FROM coin_gifts WHERE recipient=$1 AND read_at IS NULL ORDER BY created_at,receipt_id LIMIT 1',[me.id])).rows[0];
-  if(!r)return{gift:null,remaining:0};
+  const r=(await db.query('SELECT *,count(*) OVER() AS unread_count,first_value(receipt_id) OVER(ORDER BY created_at DESC,receipt_id DESC) AS through FROM coin_gifts WHERE recipient=$1 AND read_at IS NULL ORDER BY created_at,receipt_id LIMIT 1',[me.id])).rows[0];
+  if(!r)return{gift:null,remaining:0,through:null};
   const contact=(await worldContacts(db,me.id,[r.sender])).get(r.sender);
-  return{gift:{id:r.receipt_id,name:contact?.hidden?'星海航海員':contact?.name??r.sender_name,amount:Number(r.amount),createdAt:r.created_at.toISOString()},remaining:Number(r.unread_count)};
+  return{gift:{id:r.receipt_id,name:contact?.hidden?'星海航海員':contact?.name??r.sender_name,amount:Number(r.amount),createdAt:r.created_at.toISOString()},remaining:Number(r.unread_count),through:r.through};
  }
  return {
   notifications:async(user,player)=>notifications(pool,await actor(pool,user,player)),
+  markAllRead:async(user,b)=>{
+   need(b&&Object.keys(b).every(k=>['player','through'].includes(k))&&uuid(b.through),'通知資料無效');
+   return transaction(async db=>{await lockSession(db,user);const me=await actor(db,user,b.player);
+    const boundary=(await db.query('SELECT receipt_id FROM coin_gifts WHERE receipt_id=$1 AND recipient=$2',[b.through,me.id])).rows[0];
+    need(boundary,'找不到自己的通知',404);
+    await db.query('UPDATE coin_gifts SET read_at=now() WHERE recipient=$1 AND read_at IS NULL AND (created_at,receipt_id)<=(SELECT created_at,receipt_id FROM coin_gifts WHERE receipt_id=$2 AND recipient=$1)',[me.id,b.through]);
+    return notifications(db,me);
+   });
+  },
   markRead:async(user,b)=>{
    need(b&&Object.keys(b).every(k=>['player','receipt'].includes(k))&&uuid(b.receipt),'通知資料無效');
    return transaction(async db=>{await lockSession(db,user);const me=await actor(db,user,b.player);

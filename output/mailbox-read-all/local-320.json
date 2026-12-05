@@ -1,0 +1,14 @@
+{
+  "width": 320,
+  "engine": "chromium",
+  "bulkBothTabs": true,
+  "unopenedGiftsRead": true,
+  "partialFailureRetry": true,
+  "laterGiftPreservedOnRetry": true,
+  "reportsOnly": true,
+  "giftsOnly": true,
+  "emptyDisabled": true,
+  "persistsAfterReload": true,
+  "historyAndCurrencyPreserved": true,
+  "productionAccountWrites": 0
+}
