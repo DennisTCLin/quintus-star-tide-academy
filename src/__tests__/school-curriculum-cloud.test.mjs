@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {createCloudApi} from '../../server/cloud.mjs';
 import {createAppServer} from '../../server.mjs';
 import {provisionChildAccount} from '../../server/child-account.mjs';
+import {provisionAdmin} from '../../server/admin.mjs';
 import {newFamily,questionById,markMastered,challengeEligible} from '../../build/game.mjs';
 import {LEARNING_BANK} from '../learning';
 import {eligibleExam,coursePublisher} from '../school-curriculum';
@@ -15,12 +16,13 @@ const suite=process.env.TEST_DATABASE_URL?describe:describe.skip;
 // covered; source hashes and every-course reward transactions also run in the
 // pinned finals/all-child suites. No test-only bypass is added to production.
 suite('authenticated school routing and adaptive readiness',()=>{
- let api,server,url;const clients={};
+ let api,server,url,admin;const clients={};
  async function call(path,body,c){const r=await fetch(url+'/api/'+path,{method:body?'POST':'GET',headers:{Origin:url,...(body?{'Content-Type':'application/json'}:{}),...(c?{Cookie:c.cookie,'X-CSRF-Token':c.data.csrf}:{})},body:body?JSON.stringify(body):undefined});return{status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};}
  async function raw(c){return (await api.pool.query('SELECT family FROM game_states WHERE account_id=$1',[c.accountId])).rows[0].family;}
  const ledger=p=>({coins:p.coins,tickets:p.tickets,starTickets:p.starTickets,growth:p.growth,milestones:p.milestones,owned:p.owned,rewardStars:p.rewardStars,rewardRounds:p.rewardRounds});
  beforeAll(async()=>{api=await createCloudApi({connectionString:process.env.TEST_DATABASE_URL,production:false});server=createAppServer({api});await new Promise(r=>server.listen(0,'127.0.0.1',r));url=`http://127.0.0.1:${server.address().port}`;
-  for(const [username,player,grade] of EXPECTED_CHILD_CURRICULA){const made=await provisionChildAccount(api.pool,{username,grade,password:'0742',displayName:'Synthetic school QA'});await api.pool.query('UPDATE player_logins SET player_id=$2 WHERE id=$1',[made.memberId,player]);clients[username]={...await call('login',{username,password:'0742'}),accountId:made.accountId};}
+  for(const [username,player,grade] of EXPECTED_CHILD_CURRICULA){const made=await provisionChildAccount(api.pool,{username,grade,password:'0742',displayName:'Synthetic school QA'});await api.pool.query('UPDATE player_logins SET player_id=$2 WHERE id=$1',[made.memberId,player]);clients[username]={...await call('login',{username,password:'0742'}),accountId:made.accountId,memberId:made.memberId};}
+  const credentials={username:'school_scope_qa',password:'Isolated-QA-Only-2026'};await provisionAdmin(api.pool,credentials);admin=await call('admin/login',credentials);expect(admin.status).toBe(200);
  },30000);
  afterAll(async()=>{await new Promise(r=>server.close(r));await api.close();});
  for(const [username,player,grade,school,courses] of EXPECTED_CHILD_CURRICULA){
@@ -44,6 +46,10 @@ suite('authenticated school routing and adaptive readiness',()=>{
   it(`${username}: genuine school-scope and independent learning enables safe redacted play across devices`,async()=>{
    const c=clients[username];let st=(await call('state',undefined,c)).data;const before=ledger(st.family.profiles[player]);
    async function send(command){const r=await call('command',{id:randomUUID(),revision:st.family.revision,command:{player,...command}},c);expect(r.status,JSON.stringify(r.data)).toBe(200);st=r.data;}
+   // Guided school scope is confirmed through the real administrator API, never by the child.
+   const report=await call('admin/parent/'+c.memberId,undefined,admin);expect(report.status).toBe(200);
+   for(const t of report.data.schoolProgress.filter(t=>t.course==='math')){const confirmed=await call('admin/parent/'+c.memberId,{topic:t.id,state:'taught'},admin);expect(confirmed.status).toBe(200);}
+   st=(await call('state',undefined,c)).data;expect(ledger(st.family.profiles[player])).toEqual(before);
    await send({type:'review-start',mode:'learn',course:'math'});await completeLearning(send,()=>st,player);expect(ledger(st.family.profiles[player])).toEqual(before);
    await send({type:'start',course:'math',practice:false,timing:'relaxed'});const run=st.family.profiles[player].run;expect(run.questions).toEqual(Array(6).fill(''));expect(st.questions[player]).toBeUndefined();
    await send({type:'ready-question',runId:run.id,index:0});const q=st.questions[player];expect(q.grade).toBe(grade);expect(q.course).toBe('math');expect(q.answer).toBeUndefined();expect(q.explanation).toBeUndefined();
