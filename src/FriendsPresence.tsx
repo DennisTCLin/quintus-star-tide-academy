@@ -9,7 +9,7 @@ import SocialDialog from "./SocialDialog";
 import { PetSelect, selectedOwnedPet } from "./OnlineBattle";
 import type { OnlineController } from "./online-battle";
 
-export default function FriendsPresence({ player, snapshot, profile, social, onCollection, compact = false }: { compact?: boolean; player: PlayerId; snapshot: PresenceSnapshot; profile?:Profile; social?:OnlineController; onCollection?:(key:string)=>void }) {
+export default function FriendsPresence({ player, snapshot, profile, social, onCollection, onGift, compact = false }: { onGift?:(key:string)=>void; compact?: boolean; player: PlayerId; snapshot: PresenceSnapshot; profile?:Profile; social?:OnlineController; onCollection?:(key:string)=>void }) {
   const [crewOpen,setCrewOpen]=useState(false);
   const [now,setNow]=useState(Date.now()),[open,setOpen]=useState(false),[selected,setSelected]=useState<string|null>(null),[pet,setPet]=useState(profile?.equipped??"");
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
@@ -32,6 +32,7 @@ export default function FriendsPresence({ player, snapshot, profile, social, onC
         <button onClick={()=>setSelected(null)}>← 所有好友</button>
         <div className="friend-detail"><PlayerAvatar id={friend.id} avatarKey={friend.avatarKey??null}/><strong>{friend.name}</strong><p role="status">{label(friend)}</p></div>
         {onCollection&&<button onClick={()=>{const key=friend.key??`household:${friend.id}`;close();onCollection(key);}}>看收藏 →</button>}
+        {onGift&&friend.key&&<button onClick={()=>{close();onGift(friend.key!);}}>贈送星幣</button>}
         <p>好友活動會自動更新；切換到背景或斷線後，狀態會暫停。</p>
         {profile&&social&&<>
           <PetSelect profile={profile} value={chosenPet} onChange={setPet}/>
@@ -46,7 +47,7 @@ export default function FriendsPresence({ player, snapshot, profile, social, onC
           <span className="friend-avatar"><PlayerAvatar id={f.id} avatarKey={f.avatarKey??null}/><span className={`presence-dot ${online(f.onlineUntil)?"is-online":""}`} aria-hidden="true"/></span>
           <span className="friend-copy"><strong>{f.name}</strong><span className={online(f.onlineUntil)?"friend-online":""}>{label(f)}</span></span><span aria-hidden="true">›</span>
         </button></li>)}
-      </ul><button onClick={()=>setCrewOpen(v=>!v)}>{crewOpen?'收起同玩邀請':'邀請家人一起玩'}</button>{crewOpen&&social&&<CrewPanel player={player} csrf={social.csrf}/>}<p>{known?"好友狀態約每 10 秒更新。":"暫時無法確認，連線恢復後會自動更新。"}</p></>}
+      </ul>{onGift&&<button onClick={()=>{close();onGift('');}}>贈送星幣</button>}<button onClick={()=>setCrewOpen(v=>!v)}>{crewOpen?'收起同玩邀請':'邀請家人一起玩'}</button>{crewOpen&&social&&<CrewPanel player={player} csrf={social.csrf}/>}<p>{known?"好友狀態約每 10 秒更新。":"暫時無法確認，連線恢復後會自動更新。"}</p></>}
     </SocialDialog>}
   </div>;
 }
