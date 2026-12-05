@@ -89,7 +89,8 @@ export function seededRandom(seed: string) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-export function createConquest(season = seasonAt(), now = Date.now()): ConquestState {
+export function createConquest(seasonOverride?: string, now = Date.now()): ConquestState {
+  const season = seasonOverride ?? seasonAt(now);
   const random = seededRandom(season);
   const tiles: Tile[] = [];
   const prefixes = ['晨光', '星帆', '潮歌', '琉璃', '月灣', '珊瑚', '雲航', '風語', '晴空', '虹礁', '銀浪', '海螺', '金砂'];

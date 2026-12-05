@@ -1,3 +1,4 @@
+import { isGuidedQuestion } from './adaptive-catalog';
 import { observeAdaptive, allocateCaptureMastered, allocateMastered, challengeEligible, LearningPreparationNeeded } from './adaptive-learning';
 import { startLearning } from './study-review';
 import type { Family, Profile, Run } from './adventure';
@@ -22,7 +23,7 @@ export function createCaptureTrial(p: Profile, grade: Grade, course: Course, exc
   let questions: string[];
   try { questions=allocateQuestions(draft,grade,course,3,undefined,exclude).map(q=>q.id); }
   catch {
-    const pool=LEARNING_BANK.filter(q=>q.grade===grade&&q.course===course&&!q.retired&&!q.rephraseOf
+    const pool=LEARNING_BANK.filter(q=>q.grade===grade&&q.course===course&&!q.retired&&!q.rephraseOf&&!isGuidedQuestion(q.id)
       &&(!q.examSources||eligibleExam(p.learning.school,grade,course,q))&&!exclude.includes(q.id));
     need(pool.length>=3,'這個科目的降服題正在準備中，通關獎勵已保留');
     questions=pool.slice(0,3).map(q=>q.id);

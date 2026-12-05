@@ -1,3 +1,4 @@
+import { isGuidedQuestion } from './adaptive-catalog';
 import { validateAdaptive, allocateMastered, observeAdaptive, type AdaptiveState } from './adaptive-learning';
 import { observeStudy, validateStudy, type StudyState } from "./study-review";
 import { eligibleExam, examPracticePriority, type SchoolId } from "./school-curriculum";
@@ -49,6 +50,18 @@ export const freshLearning = (): LearningState => ({
 });
 const MAX_COUNT = 10_000_000;
 const WORD_MIX_CYCLE = MAX_COUNT - MAX_COUNT % 3;
+// The reviewed bank is static for this build. Cache only grade/course membership;
+// retirement, school eligibility and each child's earned/excluded IDs stay live.
+const courseQuestionIndex = new Map<string, LearningQuestion[]>();
+function questionsForCourse(grade: Grade, course: Course) {
+  const key = `${grade}:${course}`;
+  let questions = courseQuestionIndex.get(key);
+  if (!questions) {
+    questions = LEARNING_BANK.filter(q => q.grade === grade && q.course === course);
+    courseQuestionIndex.set(key, questions);
+  }
+  return questions;
+}
 const integer = (x: unknown, max = MAX_COUNT): x is number =>
   Number.isSafeInteger(x) && Number(x) >= 0 && Number(x) <= max;
 const record = (x: unknown): x is Record<string, unknown> =>
@@ -179,8 +192,8 @@ function allocateEligibleQuestions(
   const excludedFamilies = new Set(excluded.map(id=>questionById(id)?.sourceFamily).filter(Boolean));
   const blocked = (id: string) => excluded.includes(id) || hasMastered(s, id) ||
     !!questionById(id)?.sourceFamily && excludedFamilies.has(questionById(id)!.sourceFamily);
-  let staticPool = LEARNING_BANK.filter(
-    (q) => !q.retired && !q.rephraseOf && (course !== "math" || grade === 5 || grade === 6 || !!q.examSources || q.kind === "stepped") && q.grade === grade && q.course === course && !blocked(q.id),
+  let staticPool = questionsForCourse(grade, course).filter(
+    (q) => !q.retired && !q.rephraseOf && !isGuidedQuestion(q.id) && (course !== "math" || grade === 5 || grade === 6 || !!q.examSources || q.kind === "stepped") && q.grade === grade && q.course === course && !blocked(q.id),
   );
   let generated = GENERATED_POOLS.filter(
     (p) =>
