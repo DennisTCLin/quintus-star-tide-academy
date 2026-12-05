@@ -23,13 +23,14 @@ import { claimGuidance, territoryStatus, protectionStatus } from './conquest-pre
 import type { ConquestDestination } from './ConquestHomeEntry';
 
 type Props = {
+  rally?:React.ReactNode;
   raidConnected?:boolean; onReadReports?:(ids:string[])=>Promise<unknown>; serverNow?:()=>number; destination?: ConquestDestination; player: string; sessions: Record<string, ConquestState>; owned: Record<string, number>; growthXp: Record<string, number>; equipped: string;
   onAct: (action: ConquestAction, roster: Companion[]) => Promise<ConquestState>; storageError?: string;
   onLearn: () => void; reduced: boolean; storageScope?: string; players?: { id: string; name: string }[];
 };
 const duration = (end: number, now: number) => { const min = Math.max(0, Math.ceil((end - now) / 60000)); return `${Math.floor(min / 60)} 小時 ${min % 60} 分`; };
 
-export default function ConquestGame({ serverNow = Date.now, destination, player, sessions, owned, growthXp, equipped, onAct, onLearn, reduced, storageError, storageScope, players = [...PLAYERS] }: Props) {
+export default function ConquestGame({ rally, serverNow = Date.now, destination, player, sessions, owned, growthXp, equipped, onAct, onLearn, reduced, storageError, storageScope, players = [...PLAYERS] }: Props) {
   const { grade } = useContext(ReadingContext);
   const heading = useRef<HTMLHeadingElement>(null), scene = useRef<SceneControl>(null);
   const inspectorHeading = useRef<HTMLHeadingElement>(null), invitation = useRef<HTMLButtonElement>(null);
@@ -122,6 +123,7 @@ export default function ConquestGame({ serverNow = Date.now, destination, player
       <div className="cq-title"><span className="cq-emblem" aria-hidden="true">✥</span><div><h1 ref={heading} tabIndex={-1}>星海群島征服</h1><p>{state.season.replace('season-', '').replace('-', ' 年 ')} 月航季 · 共享領地戰</p></div></div>
       <div className="cq-status"><div><span>⚡ 能量</span><strong data-testid="conquest-energy">{state.energy}</strong></div><div><span>⚑ 我的領地</span><strong>{ownedTiles.length}<small> / 91</small></strong></div><button className="cq-gold" onClick={onLearn}>✦ 答題補能量</button></div>
     </header>
+    {rally}
     <div className="cq-status-legend" aria-label="領地狀態圖例"><span><i />尚未佔領 · 野怪駐守</span><span><i className="cq-legend-owned" />金旗 · 我的領地</span><span><i className="cq-legend-other" />紫旗 · 其他玩家領地</span><span><i className="cq-legend-npc" />黑霧與赤紅封鎖環 · 黯潮軍團</span><span><i className="cq-legend-war" />交戰中</span><small>整備與護盾另行標示；交戰期間暫停重複進攻，結束後可繼續爭奪。</small></div>
     <nav className="cq-owner-overview" aria-label="共享領地總覽">
       <div><strong>所有領主的領地</strong><span>點選領主，查看他的島嶼與駐軍。</span></div>

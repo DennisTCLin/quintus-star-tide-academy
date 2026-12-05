@@ -27,7 +27,7 @@ export { selectAbilitySnapshot } from "../src/growth";
 
 export { answerCapture, skipCapture, captureIndex } from "../src/capture-trial";
 
-export { createConquest, advanceConquest, ensureSeason, syncConquestRoster, act as conquestAct, creditAnswer as conquestCreditAnswer, seasonAt, health as conquestHealth, alive as conquestAlive, power as conquestPower } from '../src/conquest';
+export { deploymentBlock, currentUnit, createConquest, advanceConquest, ensureSeason, syncConquestRoster, act as conquestAct, creditAnswer as conquestCreditAnswer, seasonAt, health as conquestHealth, alive as conquestAlive, power as conquestPower } from '../src/conquest';
 export { enrollConquest, validEnrollment } from '../src/conquest-alliance';
 export { expeditionRoster } from '../src/conquest-characters';
 
@@ -43,7 +43,7 @@ export { chooseMonster } from '../src/monsters';
 export { encounterStats } from '../src/creature-rules';
 export { initialCompanion, needsOnboarding } from '../src/starter';
 
-export { enableAdaptive, challengeEligible, adaptiveSummary, reportSchoolExposure, observeAdaptive, LearningPreparationNeeded } from '../src/adaptive-learning';
+export { independentSuccess, enableAdaptive, challengeEligible, adaptiveSummary, reportSchoolExposure, observeAdaptive, LearningPreparationNeeded } from '../src/adaptive-learning';
 export { startLearning, learningScope, learningLesson, publicLearningLesson } from '../src/study-review';
 export { adaptCapture } from '../src/capture-trial';
 export { reportIslandScope, protectIslandReservation } from '../src/island/adaptive';

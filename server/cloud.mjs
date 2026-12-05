@@ -1,3 +1,4 @@
+import { creditSupply, supplyQuestion } from './conquest-rallies.mjs';
 import {createCoinGiftService} from './coin-gifts.mjs';
 import { startNpcRaidWorker, NPC_TICK_MS } from './conquest-npc-worker.mjs';
 import { createConquestService } from './conquest.mjs';
@@ -809,6 +810,9 @@ export async function createCloudApi({
         send(res, 200, await voice.read(user, new URL(req.url, "http://localhost").searchParams.get("player")));
         return;
       }
+      if (path === "/api/conquest/rally" && req.method === "GET") {
+        send(res,200,await conquest.rallies.read(user,new URL(req.url,"http://localhost").searchParams.get("player"))); return;
+      }
       if (path === "/api/conquest" && req.method === "GET") { send(res,200,await conquest.read(user,new URL(req.url,"http://localhost").searchParams.get("player"))); return; }
       if (path === "/api/online-battle" && req.method === "GET") {
         send(res, 200, await onlineBattle.read(user, new URL(req.url, "http://localhost").searchParams.get("player")));
@@ -856,6 +860,7 @@ export async function createCloudApi({
         send(res, 200, await guide.turn(user, body));
         return;
       }
+      if (path === "/api/conquest/rally") { send(res,200,await conquest.rallies.command(user,body)); return; }
       if (path === "/api/conquest/reports/read") { send(res,200,await conquest.markReportsRead(user,body)); return; }
       if (path === "/api/conquest") { send(res,200,await conquest.command(user,body)); return; }
       if (path === "/api/online-battle") {
@@ -1112,6 +1117,8 @@ export async function createCloudApi({
               family.profiles[id].milestones.masteryPoints - before[id],
             );
         }
+        const cmd = path === "/api/command" ? body.command : null;
+        const supply = cmd && supplyQuestion(cmd, row.family.profiles[cmd.player], family.profiles[cmd.player], result);
         applySchoolCurriculum(family,user);
         family.revision = row.family.revision + 1;
         row.family = validateFamily(family);
@@ -1121,6 +1128,7 @@ export async function createCloudApi({
         );
         if (path === "/api/command" && collectionBefore!==JSON.stringify(Object.values(row.family.profiles).map(p=>[p.owned,p.growth?.xp]))) await conquest.syncAccount(db,user,body.command.player);
         if (conquestAttempt && typeof result === "boolean") await conquest.credit(db,user,body.command.player,conquestAttempt,result,Date.now());
+        if (supply) await creditSupply(db,user,cmd.player,supply,receivedAt);
         const completedRun = path === "/api/command" && ["answer","question-timeout"].includes(body.command.type)
           ? row.family.profiles[body.command.player].run : null;
         const captureReceipt = completedRun?.capture && completedRun.status === "won"
