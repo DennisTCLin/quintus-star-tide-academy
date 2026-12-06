@@ -82,10 +82,11 @@ add(5,'science','measure','測量與天氣資料','先統一測量方法，再�
 add(5,'english','sentence','英文句子線索','單數與複數會影響動詞。There is 接一個，There are 接多個。現在進行式用 am、is、are 加上動詞 ing，表示正在做。',ids('g5-general-english-',[4,5,6,7,8,11,12]));
 /** Explicit reviewed intersections from already-approved papers; source/book checked again at allocation. */
 const examLinks:Record<string,string[]>={
+ '2:math:sub-3':['mxg2-ls112-iv-6', 'mxg2-ls112-iv-7', 'mxg2-ls112-iv-8'],
  '1:math:add-1':['r6-g1m-20000588-iv3','r6-g1m-20000588-iv5'],
  '1:math:sub-1':['r6-g1m-20000588-i5','r6-g1m-20000588-iv1','r6-g1m-20000588-iv2','r6-g1m-20000588-iv4'],
- '2:math:mul-3':['f2-20003916-i10-8','f2-20003916-i10-7','f2-20003916-i10-2','f2-20003916-i10-6','f2-20003916-i10-9','f2-20003916-i10-4','f2-20003916-i11-7','f2-20003916-i11-9','f2-20003916-ii1-b','f2-20003916-iii4','f2-20003916-iii5'],
- '2:math:mul-2':['f2-20003916-i11-5','f2-20003916-i11-4','f2-20003916-ii4-a'],
+ '2:math:mul-3':['mxg2-ls112-iv-2','f2-20003916-i10-8','f2-20003916-i10-7','f2-20003916-i10-2','f2-20003916-i10-6','f2-20003916-i10-9','f2-20003916-i10-4','f2-20003916-i11-7','f2-20003916-i11-9','f2-20003916-ii1-b','f2-20003916-iii4','f2-20003916-iii5'],
+ '2:math:mul-2':['mxg2-ls112-iv-1','mxg2-ls112-iv-3','mxg2-ls112-iv-4','f2-20003916-i11-5','f2-20003916-i11-4','f2-20003916-ii4-a'],
 };
 for(const [id,questions] of Object.entries(examLinks)){
  const t=LEARNING_TOPICS.find(t=>t.id===id)!;

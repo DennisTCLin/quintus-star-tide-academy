@@ -27,6 +27,7 @@ it('allocates all reviewed candidates only to matching grade/school without clue
  for(const school of ['nantun','yongchun'] as const){
   const state={...freshLearning(2),school};
   legacy.forEach(q=>markMastered(state,q.id));
+  bank.filter(q=>q.id.startsWith('mxg2-ls112-')).forEach(q=>markMastered(state,q.id));
   for(let round=0;round<8;round++){
    const picked=allocateAdventureQuestions(state,2,'math',6);
    const families=picked.map(q=>questionById(q.id)?.sourceFamily).filter(Boolean);

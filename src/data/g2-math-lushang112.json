@@ -1,0 +1,149 @@
+[
+  {
+    "id": "mxg2-ls112-iv-1",
+    "prompt": "每盒有 5 個甜甜圈。買了 6 盒，一共有多少個？",
+    "options": [
+      "30",
+      "11",
+      "35"
+    ],
+    "answer": 0,
+    "hint": "先找每組數量和組數。",
+    "explanation": "每盒 5 個，有 6 盒，所以 5 × 6＝30（個）。",
+    "sourceFamily": "ls112-IV-1",
+    "examSources": [
+      {
+        "id": "g2mnlushang112",
+        "page": 2,
+        "locator": "四-1",
+        "kind": "文字應用題改編為單選，獨立驗算"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-ls112-iv-2",
+    "prompt": "每盒有 8 個蛋黃酥。買了 4 盒，一共有多少個？",
+    "options": [
+      "24",
+      "32",
+      "12"
+    ],
+    "answer": 1,
+    "hint": "先找每組數量和組數。",
+    "explanation": "4 盒各有 8 個。8＋8＋8＋8＝32（個）。",
+    "sourceFamily": "ls112-IV-2",
+    "examSources": [
+      {
+        "id": "g2mnlushang112",
+        "page": 2,
+        "locator": "四-2",
+        "kind": "文字應用題改編為單選，獨立驗算"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-ls112-iv-3",
+    "prompt": "啦啦隊每組有 4 人，每人帶 2 個彩球。5 組共有幾人？",
+    "options": [
+      "40",
+      "10",
+      "20"
+    ],
+    "answer": 2,
+    "hint": "先找每組數量和組數。",
+    "explanation": "題目問人數。每組 4 人，共 5 組，4 × 5＝20（人）。",
+    "sourceFamily": "ls112-IV-3",
+    "examSources": [
+      {
+        "id": "g2mnlushang112",
+        "page": 2,
+        "locator": "四-3",
+        "kind": "文字應用題改編為單選，獨立驗算"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-ls112-iv-4",
+    "prompt": "一艘船有 5 位選手，每人拿 2 枝船槳。這 5 人合計需要幾枝船槳？",
+    "options": [
+      "7",
+      "10",
+      "15"
+    ],
+    "answer": 1,
+    "hint": "先找每組數量和組數。",
+    "explanation": "每人 2 枝，2＋2＋2＋2＋2＝10（枝）。",
+    "sourceFamily": "ls112-IV-4",
+    "examSources": [
+      {
+        "id": "g2mnlushang112",
+        "page": 2,
+        "locator": "四-4",
+        "kind": "文字應用題改編為單選，獨立驗算"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-ls112-iv-6",
+    "prompt": "一本書有 90 頁，還有 25 頁沒看。已經看了幾頁？",
+    "options": [
+      "65",
+      "75",
+      "55"
+    ],
+    "answer": 0,
+    "hint": "先找比較的兩個數量，再算差是多少。",
+    "explanation": "全部頁數減掉未讀頁數，90 − 25＝65（頁）。驗算 65＋25＝90。",
+    "sourceFamily": "ls112-IV-6",
+    "examSources": [
+      {
+        "id": "g2mnlushang112",
+        "page": 3,
+        "locator": "四-6",
+        "kind": "文字應用題改編為單選，獨立驗算"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-ls112-iv-7",
+    "prompt": "小芯拍球 75 下，比小萱多拍 29 下。小萱拍了幾下？",
+    "options": [
+      "56",
+      "44",
+      "46"
+    ],
+    "answer": 2,
+    "hint": "先找比較的兩個數量，再算差是多少。",
+    "explanation": "從較大的數量減掉多出的部分。75 − 29＝46（下）。驗算 46＋29＝75。",
+    "sourceFamily": "ls112-IV-7",
+    "examSources": [
+      {
+        "id": "g2mnlushang112",
+        "page": 3,
+        "locator": "四-7",
+        "kind": "文字應用題改編為單選，獨立驗算"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-ls112-iv-8",
+    "prompt": "店裡原有 65 盒禮物，賣出 39 盒後，還剩幾盒？",
+    "options": [
+      "36",
+      "26",
+      "34"
+    ],
+    "answer": 1,
+    "hint": "先找比較的兩個數量，再算差是多少。",
+    "explanation": "剩下的盒數是 65 − 39＝26（盒）。驗算 26＋39＝65。",
+    "sourceFamily": "ls112-IV-8",
+    "examSources": [
+      {
+        "id": "g2mnlushang112",
+        "page": 3,
+        "locator": "四-8",
+        "kind": "文字應用題改編為單選，獨立驗算"
+      }
+    ]
+  }
+]

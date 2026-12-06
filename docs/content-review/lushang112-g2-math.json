@@ -1,0 +1,76 @@
+{
+  "source": {
+    "school": "彰化縣路上國民小學",
+    "year": 112,
+    "semester": 1,
+    "grade": 2,
+    "publisher": "南一",
+    "book": "第3冊",
+    "sha256": "f71cd9555193f2c75a61de40e4bec9edb171eb4c433240eee38028437e77fff2",
+    "evidence": "首頁明印南一版數學第三冊第四至第七單元。逐頁檢視原卷，文字應用題獨立重算與反向驗算。未取得校方答案卷。",
+    "unitReference": "docs/content-review/finals131-next100-20261107/primary/114-fuan-g2-math-nanyi-book3.txt"
+  },
+  "questions": [
+    {
+      "id": "mxg2-ls112-iv-1",
+      "page": 2,
+      "locator": "四-1",
+      "unit": 6,
+      "answer": 30,
+      "verification": "每盒 5 個，有 6 盒，所以 5 × 6＝30（個）。"
+    },
+    {
+      "id": "mxg2-ls112-iv-2",
+      "page": 2,
+      "locator": "四-2",
+      "unit": 6,
+      "answer": 32,
+      "verification": "4 盒各有 8 個。8＋8＋8＋8＝32（個）。"
+    },
+    {
+      "id": "mxg2-ls112-iv-3",
+      "page": 2,
+      "locator": "四-3",
+      "unit": 6,
+      "answer": 20,
+      "verification": "題目問人數。每組 4 人，共 5 組，4 × 5＝20（人）。"
+    },
+    {
+      "id": "mxg2-ls112-iv-4",
+      "page": 2,
+      "locator": "四-4",
+      "unit": 6,
+      "answer": 10,
+      "verification": "每人 2 枝，2＋2＋2＋2＋2＝10（枝）。"
+    },
+    {
+      "id": "mxg2-ls112-iv-6",
+      "page": 3,
+      "locator": "四-6",
+      "unit": 4,
+      "answer": 65,
+      "verification": "全部頁數減掉未讀頁數，90 − 25＝65（頁）。驗算 65＋25＝90。"
+    },
+    {
+      "id": "mxg2-ls112-iv-7",
+      "page": 3,
+      "locator": "四-7",
+      "unit": 4,
+      "answer": 46,
+      "verification": "從較大的數量減掉多出的部分。75 − 29＝46（下）。驗算 46＋29＝75。"
+    },
+    {
+      "id": "mxg2-ls112-iv-8",
+      "page": 3,
+      "locator": "四-8",
+      "unit": 4,
+      "answer": 26,
+      "verification": "剩下的盒數是 65 − 39＝26（盒）。驗算 26＋39＝65。"
+    }
+  ],
+  "remaining": {
+    "一與二": "圖示與鐘面題需要保留視覺內容；文字時刻題尚無相應個人化主題入口。估算題需保留估算策略。",
+    "三": "容量、指針圖、填空和連線需逐項確認及維持原題要求。",
+    "四-5": "47＋88＝135。未知起始量需對應加減互逆能力，這批先保留。"
+  }
+}
