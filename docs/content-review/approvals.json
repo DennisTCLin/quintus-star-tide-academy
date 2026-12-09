@@ -5,6 +5,30 @@
   "policyHash": "3e674fc65921e732f460bce71e1c109fd16ca3762367dbabdf01a5b04fc2910b",
   "scope": "Static text semantics; template semantics plus finite exhaustive prompt-based oracle. No audio-listening or all-image semantic claim.",
   "questions": {
+    "mxg2-cg112-iii-1": {
+      "hash": "77d987c14dfaf1aa1506d6b55926c36162612c7400c7e2330c721f40ce4ce8bb",
+      "status": "approved",
+      "reviewer": "原卷與答案逐頁核對及獨立驗算",
+      "evidence": "docs/content-review/caogang112-g2-math.json"
+    },
+    "mxg2-cg112-iii-2": {
+      "hash": "9acdaef8523aa04e3f0545d14119f19d8f9d57c3ad0eec92ebc673d10010bc8b",
+      "status": "approved",
+      "reviewer": "原卷與答案逐頁核對及獨立驗算",
+      "evidence": "docs/content-review/caogang112-g2-math.json"
+    },
+    "mxg2-cg112-iii-3": {
+      "hash": "09b7e2dcc1d83741b8d802b19e767382121df6168d7cfbda9df21c7ed717fa1d",
+      "status": "approved",
+      "reviewer": "原卷與答案逐頁核對及獨立驗算",
+      "evidence": "docs/content-review/caogang112-g2-math.json"
+    },
+    "mxg2-cg112-iii-4": {
+      "hash": "e7abeaf2107f592e7f804b86440934ccbdc73bedb47dda24ff1721db8160a03a",
+      "status": "approved",
+      "reviewer": "原卷與答案逐頁核對及獨立驗算",
+      "evidence": "docs/content-review/caogang112-g2-math.json"
+    },
     "g1-word-market-0": {
       "hash": "0cde59fd3d0fdefc2d4d7b8540cf9609dc913f3e09f598425679c8816e9c79f6",
       "status": "approved",

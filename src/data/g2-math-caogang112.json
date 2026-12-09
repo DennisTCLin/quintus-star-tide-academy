@@ -1,0 +1,86 @@
+[
+  {
+    "id": "mxg2-cg112-iii-1",
+    "prompt": "種樹時，每一排種 8 棵，種了 6 排。一共種了幾棵？",
+    "options": [
+      "14",
+      "48",
+      "42"
+    ],
+    "answer": 1,
+    "hint": "先找每組有幾個，再看一共有幾組。",
+    "explanation": "每排 8 棵，共 6 排。8 × 6＝48（棵）。",
+    "sourceFamily": "cg112-III-1",
+    "examSources": [
+      {
+        "id": "g2mncaogang112",
+        "page": 2,
+        "locator": "三-1",
+        "kind": "文字應用題改編為單選，原答案卷及獨立計算核對"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-cg112-iii-2",
+    "prompt": "每盒放 3 個布丁。老師買了 9 盒，一共有幾個布丁？",
+    "options": [
+      "27",
+      "12",
+      "24"
+    ],
+    "answer": 0,
+    "hint": "先找每組有幾個，再看一共有幾組。",
+    "explanation": "每盒 3 個，共 9 盒。3 × 9＝27（個）。",
+    "sourceFamily": "cg112-III-2",
+    "examSources": [
+      {
+        "id": "g2mncaogang112",
+        "page": 2,
+        "locator": "三-2",
+        "kind": "文字應用題改編為單選，原答案卷及獨立計算核對"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-cg112-iii-3",
+    "prompt": "升旗時，每一排有 7 個人，4 排一共有幾個人？",
+    "options": [
+      "11",
+      "21",
+      "28"
+    ],
+    "answer": 2,
+    "hint": "先找每組有幾個，再看一共有幾組。",
+    "explanation": "每排 7 人，共 4 排。7 × 4＝28（人）。",
+    "sourceFamily": "cg112-III-3",
+    "examSources": [
+      {
+        "id": "g2mncaogang112",
+        "page": 2,
+        "locator": "三-3",
+        "kind": "文字應用題改編為單選，原答案卷及獨立計算核對"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-cg112-iii-4",
+    "prompt": "媽媽買了 5 盒糖果，每盒 10 元，每盒有 9 顆。她一共買了幾顆糖果？",
+    "options": [
+      "50",
+      "45",
+      "14"
+    ],
+    "answer": 1,
+    "hint": "先找每組有幾個，再看一共有幾組。",
+    "explanation": "題目問糖果有幾顆。每盒 9 顆，共 5 盒。9 × 5＝45（顆）。",
+    "sourceFamily": "cg112-III-4",
+    "examSources": [
+      {
+        "id": "g2mncaogang112",
+        "page": 2,
+        "locator": "三-4",
+        "kind": "文字應用題改編為單選，原答案卷及獨立計算核對"
+      }
+    ]
+  }
+]

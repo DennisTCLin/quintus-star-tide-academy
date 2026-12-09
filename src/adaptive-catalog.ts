@@ -80,12 +80,13 @@ for(const [c,k,t,l,nums] of [
 add(5,'science','water','水的狀態與分離','固態冰融化成液態水；水蒸氣遇冷凝結成小水珠。攤開濕物可讓水更容易蒸發。物質溶解不代表消失，不溶的沙粒可用濾紙分離。',ids('g5-general-science-',[6,7,8,9,10]));
 add(5,'science','measure','測量與天氣資料','先統一測量方法，再比較數值。雨量比大小可知道哪天雨多；風向是風從哪裡吹來。',ids('g5-general-science-',[11,12,13]));
 add(5,'english','sentence','英文句子線索','單數與複數會影響動詞。There is 接一個，There are 接多個。現在進行式用 am、is、are 加上動詞 ing，表示正在做。',ids('g5-general-english-',[4,5,6,7,8,11,12]));
+const caogangExamIds = LEARNING_BANK.filter(question => question.examSources?.some(source => source.id === 'g2mncaogang112')).map(question => question.id);
 /** Explicit reviewed intersections from already-approved papers; source/book checked again at allocation. */
 const examLinks:Record<string,string[]>={
  '2:math:sub-3':['mxg2-ls112-iv-6', 'mxg2-ls112-iv-7', 'mxg2-ls112-iv-8'],
  '1:math:add-1':['r6-g1m-20000588-iv3','r6-g1m-20000588-iv5'],
  '1:math:sub-1':['r6-g1m-20000588-i5','r6-g1m-20000588-iv1','r6-g1m-20000588-iv2','r6-g1m-20000588-iv4'],
- '2:math:mul-3':['mxg2-ls112-iv-2','f2-20003916-i10-8','f2-20003916-i10-7','f2-20003916-i10-2','f2-20003916-i10-6','f2-20003916-i10-9','f2-20003916-i10-4','f2-20003916-i11-7','f2-20003916-i11-9','f2-20003916-ii1-b','f2-20003916-iii4','f2-20003916-iii5'],
+ '2:math:mul-3':[...caogangExamIds,'mxg2-ls112-iv-2','f2-20003916-i10-8','f2-20003916-i10-7','f2-20003916-i10-2','f2-20003916-i10-6','f2-20003916-i10-9','f2-20003916-i10-4','f2-20003916-i11-7','f2-20003916-i11-9','f2-20003916-ii1-b','f2-20003916-iii4','f2-20003916-iii5'],
  '2:math:mul-2':['mxg2-ls112-iv-1','mxg2-ls112-iv-3','mxg2-ls112-iv-4','f2-20003916-i11-5','f2-20003916-i11-4','f2-20003916-ii4-a'],
 };
 for(const [id,questions] of Object.entries(examLinks)){
@@ -106,6 +107,7 @@ for(const t of LEARNING_TOPICS)for(const id of t.questions)QUESTION_TOPIC.set(id
 export const topicForQuestion=(q:LearningQuestion|string)=>QUESTION_TOPIC.get(typeof q==='string'?q:q.id);
 export const topicsFor=(grade:Grade,course?:Course)=>LEARNING_TOPICS.filter(t=>t.grade===grade&&(!course||t.course===course));
 
-const guidedIds = new Set(LEARNING_TOPICS.flatMap(t => t.guided ? [t.guided.example, ...t.questions] : []));
+// These later-unit exam questions also require adaptive preparation on legacy routes.
+const guidedIds = new Set([...caogangExamIds, ...LEARNING_TOPICS.flatMap(t => t.guided ? [t.guided.example, ...t.questions] : [])]);
 export const isGuidedQuestion = (id: string) => guidedIds.has(id);
 export const isApplication = (topic: LearningTopic, id: string) => topic.guided?.application.includes(id) === true;
