@@ -1,0 +1,66 @@
+{
+  "source": {
+    "school": "彰化縣草港國小",
+    "year": 112,
+    "semester": 1,
+    "grade": 2,
+    "publisher": "南一",
+    "book": "第3冊",
+    "scope": "第6至10單元，期末",
+    "files": {
+      "question": {
+        "filename": "tcool-2-數學-南一-彰化縣-草港國小-112-final2-q-25d24990fab0.pdf",
+        "sha256": "25d24990fab0171d45c2ff5c5c16d1e9e35dfd3b880bbf4bd0f66e9be547d981"
+      },
+      "answer": {
+        "filename": "tcool-2-數學-南一-彰化縣-草港國小-112-final2-a-62caf3470d88.pdf",
+        "sha256": "62caf3470d8818080c33d064aa233835f60d26ecbe5c1e3808eef19490f620bc"
+      }
+    },
+    "evidence": "兩份原卷第1頁均明印南一版第六至第十單元。題號、題幹與答案逐頁核對。112學年度公立學校同版計畫支持第3冊及單元對應。",
+    "unitReferences": [
+      "https://course.cyc.edu.tw/upfile/course112/sub1/15366510331936132.pdf",
+      "https://market.cloud.edu.tw/resources/web/1809468",
+      "https://www.jmes.ntpc.edu.tw/var/file/0/1000/attach/62/pta_5224_8881556_66664.pdf#page=26"
+    ]
+  },
+  "questions": [
+    {
+      "id": "mxg2-cg112-iii-1",
+      "page": 2,
+      "locator": "三-1",
+      "unit": 6,
+      "answer": 48,
+      "verification": "每排 8 棵，共 6 排。8 × 6＝48（棵）。"
+    },
+    {
+      "id": "mxg2-cg112-iii-2",
+      "page": 2,
+      "locator": "三-2",
+      "unit": 8,
+      "answer": 27,
+      "verification": "每盒 3 個，共 9 盒。3 × 9＝27（個）。"
+    },
+    {
+      "id": "mxg2-cg112-iii-3",
+      "page": 2,
+      "locator": "三-3",
+      "unit": 8,
+      "answer": 28,
+      "verification": "每排 7 人，共 4 排。7 × 4＝28（人）。"
+    },
+    {
+      "id": "mxg2-cg112-iii-4",
+      "page": 2,
+      "locator": "三-4",
+      "unit": 8,
+      "answer": 45,
+      "verification": "題目問糖果有幾顆。每盒 9 顆，共 5 盒。9 × 5＝45（顆）。"
+    }
+  ],
+  "remaining": {
+    "一": "時鐘、天秤、圖形和計數再製需逐圖保留。",
+    "二": "連線、時刻、乘法語意及算式留待另外對應適合的互動或題型。",
+    "三-5": "原題依印製比例量邊長，保留紙筆原卷。"
+  }
+}

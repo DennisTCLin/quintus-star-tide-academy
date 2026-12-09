@@ -1,3 +1,4 @@
+import caogangRows from './data/g2-math-caogang112.json';
 import lushangRows from './data/g2-math-lushang112.json';
 import rows from './data/g2-math-sanchong113.json';
 import type {LearningQuestion} from './learning';
@@ -9,5 +10,5 @@ export function withReviewedGrade2Math(original:LearningQuestion[]):LearningQues
   if(q.id==='mxg2-22eed7dd59041518')return {...q,sourceFamily:'math-g2-consecutive-296-300'};
   return q;
  });
- return [...legacy,...[...rows,...lushangRows].map(row=>({...row,grade:2 as const,course:'math' as const,subject:'math' as const,publisher:'南一' as const,level:1 as const,examSources:row.examSources as ExamSource[],options:row.options.map(text=>({text}))}))];
+ return [...legacy,...[...rows,...lushangRows,...caogangRows].map(row=>({...row,grade:2 as const,course:'math' as const,subject:'math' as const,publisher:'南一' as const,level:1 as const,examSources:row.examSources as ExamSource[],options:row.options.map(text=>({text}))}))];
 }
