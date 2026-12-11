@@ -5,6 +5,24 @@
   "policyHash": "3e674fc65921e732f460bce71e1c109fd16ca3762367dbabdf01a5b04fc2910b",
   "scope": "Static text semantics; template semantics plus finite exhaustive prompt-based oracle. No audio-listening or all-image semantic claim.",
   "questions": {
+    "mxg2-ls112f3-i-7": {
+      "hash": "da291c1453c146a50165c29f103452053499dfd251bf7ec8c561238223fec7f6",
+      "status": "approved",
+      "reviewer": "原卷目視對照與正反算交叉驗證",
+      "evidence": "docs/content-review/lushang112-g2-math-final3.json"
+    },
+    "mxg2-ls112f3-i-9": {
+      "hash": "0abbd4ddaf6400e5f0cdf740e352976d81899d6e8d243d7156300bdb2119fa7a",
+      "status": "approved",
+      "reviewer": "原卷目視對照與正反算交叉驗證",
+      "evidence": "docs/content-review/lushang112-g2-math-final3.json"
+    },
+    "mxg2-ls112f3-v-2": {
+      "hash": "2d2976486622541965970b80c9e5cf6ad4953978eee2063958c9baf9ae31a1e5",
+      "status": "approved",
+      "reviewer": "原卷目視對照與正反算交叉驗證",
+      "evidence": "docs/content-review/lushang112-g2-math-final3.json"
+    },
     "mxg2-cg112-iii-1": {
       "hash": "77d987c14dfaf1aa1506d6b55926c36162612c7400c7e2330c721f40ce4ce8bb",
       "status": "approved",

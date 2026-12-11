@@ -1,0 +1,65 @@
+[
+  {
+    "id": "mxg2-ls112f3-i-7",
+    "prompt": "小主摺了 7 架紙飛機，小敬摺的是小主的 3 倍。小敬摺了幾架？",
+    "options": [
+      "20",
+      "21",
+      "10"
+    ],
+    "answer": 1,
+    "hint": "找出每一份的數量，再看一共有幾份。",
+    "explanation": "3 倍就是 3 個 7 相加。7 × 3＝21（架）。",
+    "sourceFamily": "ls112f3-i-7",
+    "examSources": [
+      {
+        "id": "g2mnlushang112final3",
+        "page": 1,
+        "locator": "一-7",
+        "kind": "原選擇題，逐頁核對並獨立驗算"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-ls112f3-i-9",
+    "prompt": "9 的 5 倍比 9 的 7 倍少多少？",
+    "options": [
+      "2",
+      "18",
+      "22"
+    ],
+    "answer": 1,
+    "hint": "先看 7 份比 5 份多幾份，再算多出的數量。",
+    "explanation": "7 個 9 比 5 個 9 多 2 個 9，所以少 9 × 2＝18。",
+    "sourceFamily": "ls112f3-i-9",
+    "examSources": [
+      {
+        "id": "g2mnlushang112final3",
+        "page": 1,
+        "locator": "一-9",
+        "kind": "原選擇題，逐頁核對並獨立驗算"
+      }
+    ]
+  },
+  {
+    "id": "mxg2-ls112f3-v-2",
+    "prompt": "小緣用高 7 公分的機器人量城堡。沿著同一條直線從底到頂，一段接一段量了 9 次，剛好量完。城堡高幾公分？",
+    "options": [
+      "16",
+      "56",
+      "63"
+    ],
+    "answer": 2,
+    "hint": "找出每一份的數量，再看一共有幾份。",
+    "explanation": "每一段高 7 公分，共量了 9 段。7 × 9＝63（公分）。",
+    "sourceFamily": "ls112f3-v-2",
+    "examSources": [
+      {
+        "id": "g2mnlushang112final3",
+        "page": 3,
+        "locator": "五-2",
+        "kind": "文字填答改為單選，明示量測方式並獨立驗算"
+      }
+    ]
+  }
+]

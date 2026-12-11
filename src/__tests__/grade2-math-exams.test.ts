@@ -8,13 +8,13 @@ import {coursePublisher} from '../school-curriculum';
 import {examSourceLabel} from '../exam-sources';
 import {newFamily,startRun,validateFamily} from '../adventure';
 it('keeps source-traceable, self-contained second-grade math with independently recalculated arithmetic',()=>{
- expect(bank).toHaveLength(209);expect(new Set(bank.map(q=>q.id)).size).toBe(bank.length);
- expect(new Set(bank.flatMap(q=>q.examSources!.map(s=>s.id))).size).toBe(8);
+ expect(bank).toHaveLength(212);expect(new Set(bank.map(q=>q.id)).size).toBe(bank.length);
+ expect(new Set(bank.flatMap(q=>q.examSources!.map(s=>s.id))).size).toBe(9);
  for(const q of bank){
   expect(questionById(q.id)).toBe(q);expect(q.grade).toBe(2);expect(q.publisher).toBe('南一');expect(q.course).toBe('math');
   expect(q.options[q.answer]?.text).toBeTruthy();expect(new Set(q.options.map(o=>o.text)).size).toBe(q.options.length);
   expect(q.prompt).not.toMatch(/看圖|如下圖|右圖|左圖|量一量|用直尺畫/);
-  for(const s of q.examSources!){expect(examSourceLabel(s)).toContain('二上');expect(s.id==='g2mnlushang112'?[2,3]:[1,2]).toContain(s.page);}
+  for(const s of q.examSources!){expect(examSourceLabel(s)).toContain('二上');expect(s.id==='g2mnlushang112final3'?[1,3]:s.id==='g2mnlushang112'?[2,3]:[1,2]).toContain(s.page);}
   const calculation=q.prompt.match(/^(\d+) ([＋－]) (\d+) ＝（　），應填多少？$/);
   if(calculation){const [,a,op,b]=calculation;expect(Number(q.options[q.answer].text)).toBe(op==='＋'?Number(a)+Number(b):Number(a)-Number(b));}
   const length=q.prompt.match(/兩端對齊尺上的 (\d+) 公分和 (\d+) 公分刻度/);
