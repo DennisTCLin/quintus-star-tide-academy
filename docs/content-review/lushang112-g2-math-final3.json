@@ -1,0 +1,53 @@
+{
+  "source": {
+    "school": "彰化縣路上國民小學",
+    "year": 112,
+    "semester": 1,
+    "grade": 2,
+    "publisher": "南一",
+    "book": "第3冊",
+    "phase": "第三次評量",
+    "statedUnits": [
+      8,
+      9,
+      10
+    ],
+    "sourceId": "17188",
+    "sha256": "2d0d0bcee2dfbd35d431d32838a92eb7a8661deeb662222646b4710079252f9d",
+    "evidence": "卷首明印學年、學期、年級、出版社、冊次和第8至10單元。目視確認選入題的頁面。網站僅提供題目卷，答案以直接計算和逆算交叉檢驗。",
+    "unitReferences": [
+      "https://www.jmes.ntpc.edu.tw/var/file/0/1000/attach/62/pta_5224_8881556_66664.pdf#page=26",
+      "https://course.cyc.edu.tw/upfile/course112/sub1/15366510331936132.pdf"
+    ]
+  },
+  "questions": [
+    {
+      "id": "mxg2-ls112f3-i-7",
+      "page": 1,
+      "locator": "一-7",
+      "unit": 8,
+      "answer": 21,
+      "calculation": "3 倍就是 3 個 7 相加。7 × 3＝21（架）。",
+      "crossCheck": "21 ÷ 3＝7"
+    },
+    {
+      "id": "mxg2-ls112f3-i-9",
+      "page": 1,
+      "locator": "一-9",
+      "unit": 8,
+      "answer": 18,
+      "calculation": "7 個 9 比 5 個 9 多 2 個 9，所以少 9 × 2＝18。",
+      "crossCheck": "63 − 45＝18"
+    },
+    {
+      "id": "mxg2-ls112f3-v-2",
+      "page": 3,
+      "locator": "五-2",
+      "unit": 8,
+      "answer": 63,
+      "calculation": "每一段高 7 公分，共量了 9 段。7 × 9＝63（公分）。",
+      "crossCheck": "63 ÷ 9＝7"
+    }
+  ],
+  "remaining": "缺獨立原答案卷。圖形、天平與價目表題需可用圖像及逐題核對。五-1的原措辭牽涉實際日曆，保留原卷。其餘題目未匯入。"
+}
