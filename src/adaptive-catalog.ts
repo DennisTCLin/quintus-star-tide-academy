@@ -1,6 +1,7 @@
 import { KANGHSUAN_SIX_TOPICS } from './kanghsuan-six-guided';
 import type { Publisher, SchoolId } from './school-curriculum';
 import { NANYI_FOUR_TOPICS } from './nanyi-four-pilot';
+import { CHENGGONG_113_MIDTERM_MATH } from './chenggong-113-midterm-math';
 import { LEARNING_BANK, questionById, type LearningQuestion, type Grade, type Course } from './learning';
 import { GENERATED_POOLS, generatedId } from './question-generator';
 
@@ -86,6 +87,7 @@ const lateGrade2ExamIds = LEARNING_BANK
  .map(question => question.id);
 /** Explicit reviewed intersections from already-approved papers; source/book checked again at allocation. */
 const examLinks:Record<string,string[]>={
+ '4:math:div-3':[CHENGGONG_113_MIDTERM_MATH.id],
  '2:math:sub-3':['mxg2-ls112-iv-6', 'mxg2-ls112-iv-7', 'mxg2-ls112-iv-8'],
  '1:math:add-1':['r6-g1m-20000588-iv3','r6-g1m-20000588-iv5'],
  '1:math:sub-1':['r6-g1m-20000588-i5','r6-g1m-20000588-iv1','r6-g1m-20000588-iv2','r6-g1m-20000588-iv4'],
@@ -110,7 +112,7 @@ for(const t of LEARNING_TOPICS)for(const id of t.questions)QUESTION_TOPIC.set(id
 export const topicForQuestion=(q:LearningQuestion|string)=>QUESTION_TOPIC.get(typeof q==='string'?q:q.id);
 export const topicsFor=(grade:Grade,course?:Course)=>LEARNING_TOPICS.filter(t=>t.grade===grade&&(!course||t.course===course));
 
-// These later-unit exam questions also require adaptive preparation on legacy routes.
-const guidedIds = new Set([...lateGrade2ExamIds, ...LEARNING_TOPICS.flatMap(t => t.guided ? [t.guided.example, ...t.questions] : [])]);
+// Reviewed applications that require adaptive preparation also stay out of legacy routes.
+const guidedIds = new Set([CHENGGONG_113_MIDTERM_MATH.id, ...lateGrade2ExamIds, ...LEARNING_TOPICS.flatMap(t => t.guided ? [t.guided.example, ...t.questions] : [])]);
 export const isGuidedQuestion = (id: string) => guidedIds.has(id);
 export const isApplication = (topic: LearningTopic, id: string) => topic.guided?.application.includes(id) === true;

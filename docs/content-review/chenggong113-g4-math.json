@@ -1,0 +1,36 @@
+{
+  "source": {
+    "school": "彰化縣成功國小",
+    "grade": 4,
+    "year": 113,
+    "semester": 1,
+    "phase": "第一次評量",
+    "publisher": "南一",
+    "book": "第7冊",
+    "sourceId": "18793",
+    "questionSha256": "67d8409c135bb9647a88f88f7731debbef203f15eb90f6d7126c9a184cf42bf3",
+    "answerSha256": "b7603da922504fc3a327fb79e6e4e8c1f6737ae2a452651f56adfccda80dbef8",
+    "publisherEvidence": "卷首相符。學校的113學年度第一學期教科書選用表列四年級南一第七冊。",
+    "references": [
+      "https://cges.chc.edu.tw/storage/074732/posts/697/files/113%E6%88%90%E5%8A%9F%E5%9C%8B%E5%B0%8F%E6%95%99%E7%A7%91%E6%9B%B8%E4%B8%80%E8%A6%BD%E8%A1%A80516.pdf#page=1",
+      "https://naniexpo.nani.com.tw/uploads/pdf/20260312_201522_a7685f782810.pdf#page=9",
+      "https://tten.tp.edu.tw/Login/Downment?grade=4&spid=9c8d7da1-4847-4c96-9468-a852e7c04d58&subject=Mathematics#page=1"
+    ]
+  },
+  "questions": [
+    {
+      "id": "g4m-tcool-18793-ix5",
+      "questionPage": 2,
+      "answerPage": 3,
+      "locator": "九-5",
+      "unit": 4,
+      "unitName": "除法",
+      "answer": 210,
+      "answerUnit": "組",
+      "printedAnswer": "210 組",
+      "independentCheck": "1680 ÷ 8 = (1600 ÷ 8) + (80 ÷ 8) = 200 + 10 = 210。逆算 210 × 8 = 1680，沒有不足一組的人。",
+      "adaptation": "保留情境、數量和整除目標。改為四個互異的單選答案。不需圖片或額外文本。對應四年級除法第三階段，需先有獨立練習證據。"
+    }
+  ],
+  "held": "第一大題的第三至第六小題在題目卷和答案卷排序不同。看圖、連線、繪圖題保留原卷。其餘文字題等待逐題核對與相符的學習路徑。"
+}
