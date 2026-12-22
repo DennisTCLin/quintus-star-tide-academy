@@ -1,5 +1,6 @@
 import { KANGHSUAN_SIX_QUESTIONS } from './kanghsuan-six-guided';
 import { NANYI_FOUR_QUESTIONS } from './nanyi-four-pilot';
+import { CHENGGONG_113_MIDTERM_MATH } from './chenggong-113-midterm-math';
 import heshunMathRows from './data/heshun-g4-math-114.json';
 import {FINALS_ROUND6_20261107} from './finals-round6-20261107';
 import {FINALS_NEXT100_20261107} from './finals-next100-20261107';
@@ -290,6 +291,7 @@ const heshunMath: LearningQuestion[] = heshunMathRows.map(row => ({
   examSources: row.examSources.map(source => ({ ...source, id: 'g4m20003314' })),
 }));
 LEARNING_BANK.push(...heshunMath, ...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS);
+LEARNING_BANK.push(CHENGGONG_113_MIDTERM_MATH);
 LEARNING_BANK.push(...ENGLISH_FOUNDATIONS);
 LEARNING_BANK.push(...GRADE1_TONES_MEDIALS_GENERATED);
 LEARNING_BANK.push(...SCIENCE_INQUIRY_V1);

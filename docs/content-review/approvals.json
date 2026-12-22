@@ -5,6 +5,12 @@
   "policyHash": "3e674fc65921e732f460bce71e1c109fd16ca3762367dbabdf01a5b04fc2910b",
   "scope": "Static text semantics; template semantics plus finite exhaustive prompt-based oracle. No audio-listening or all-image semantic claim.",
   "questions": {
+    "g4m-tcool-18793-ix5": {
+      "hash": "6bfe853f2ea1aa529706eccc3c5f824ab07d869581f3bb46787f1675cd96920a",
+      "status": "approved",
+      "reviewer": "原卷及正式答案卷目視對照，獨立分解與逆算複核",
+      "evidence": "docs/content-review/chenggong113-g4-math.json"
+    },
     "mxg2-ls112f3-i-7": {
       "hash": "da291c1453c146a50165c29f103452053499dfd251bf7ec8c561238223fec7f6",
       "status": "approved",
