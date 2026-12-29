@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { StudySession } from './study-review';
 import { studyBattleAction, studyBattleSnapshot } from './study-battle-presentation';
 import { Sprite, Spell } from './BattleScene';
+import { MonsterArt } from './MonsterBestiary';
+import CreatureStageSize from './CreatureStageSize';
 import BattleCinematic from './BattleCinematic';
 import { quizCinematic, cinematicTiming, type Cinematic } from './battle-cinematics';
 import { BATTLE_ARENA } from './battle-assets';
@@ -71,7 +73,7 @@ export default function StudyBattle({ session, companion, opponent, reduced, mot
       </div>
       <div className={`duel-combatant side-1 ${guarding ? 'duel-casting' : ''} ${landing && !guarding ? 'duel-hit' : ''}`}>
         <div className="duel-summon-circle" aria-hidden="true" />
-        <div className="duel-body"><div className="duel-facing"><Sprite pet={sparring.id} attacking={!!guarding} hit={landing && !guarding} reduced={quiet} nonce={session?.index ?? 0} /></div></div>
+        <div className="duel-body"><CreatureStageSize id={sparring.id}><MonsterArt monster={sparring} eager action={guarding ? 'attack' : landing ? 'hit' : 'idle'} nonce={session?.index ?? 0} reduced={quiet} /></CreatureStageSize></div>
         {landing && !guarding && !quiet && <div className="duel-reaction"><span className="duel-impact-ring" /></div>}
       </div>
       {motion && !quiet && <div className={`duel-effect-layer ${guarding ? 'reverse' : ''}`}><Spell element={petElement(guarding ? sparring.id : companion)} /></div>}
