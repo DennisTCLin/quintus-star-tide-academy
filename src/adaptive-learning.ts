@@ -46,11 +46,11 @@ export function mappedQuestion(s:LearningState,q:LearningQuestion|undefined,grad
 }
 export function guidedTopicMatches(s:LearningState,topic:LearningTopic) {
  const {guided}=topic;
- return !guided||(!guided.school||s.school===guided.school)&&coursePublisher(s.school,topic.grade,topic.course)===guided.publisher;
+ return !guided||(!guided.school||s.school===guided.school)&&(!guided.publisher||coursePublisher(s.school,topic.grade,topic.course)===guided.publisher);
 }
 function guidedTopicOpen(s:LearningState,topic:(typeof TOPIC_BY_ID)[string],readiness?:ReturnType<typeof learningReadiness>) {
  const exposure=schoolExposure(s,topic.id);
- if(exposure==='not-yet'||topic.guided?.school&&exposure!=='taught')return false;
+ if(exposure==='not-yet'||(topic.guided?.school||topic.guided?.requiresTaught)&&exposure!=='taught')return false;
  if(!topic.prerequisite)return true;
  const ready=readiness??learningReadiness(s);
  // Once demonstrated, a prerequisite can be reviewed without relocking a later
@@ -216,12 +216,25 @@ export function needsAssessment(s:LearningState,grade:Grade,course:Course) {
  return (q:LearningQuestion|undefined)=>mappedQuestion(s,q,grade,course)&&!eligibleWith(s,q,grade,course,ready);
 }
 
-/** Prefer different voyage items, but a small mastered bank may safely reuse them.
- * The pool is still exclusively independently mastered, source-compatible content.
- */
-export function allocateCaptureMastered(s:LearningState,grade:Grade,course:Course,previousVoyage:string[]):QuestionAllocation[] {
- const pool=challengeCandidates(s,grade,course).sort((a,b)=>Number(previousVoyage.includes(a.id))-Number(previousVoyage.includes(b.id)));
+/** Capture uses explicit school exposure and evidence on the exact item. */
+function capturePreparation(s:LearningState,q:LearningQuestion) {
+ const topic=topicForQuestion(q);
+ return !!topic&&schoolExposure(s,topic.id)==='taught'&&independentSuccess(s,q);
+}
+export function captureEligible(s:LearningState,q:LearningQuestion|undefined,grade:Grade,course:Course):q is LearningQuestion {
+ return !!q&&capturePreparation(s,q)&&eligibleWith(s,q,grade,course,learningReadiness(s));
+}
+export function allocateCaptureMastered(s:LearningState,grade:Grade,course:Course,previousVoyage:string[],answered:string[]=[]):QuestionAllocation[] {
+ if(!s.adaptive)throw new LearningPreparationNeeded();
+ const pool=challengeCandidates(s,grade,course,answered).filter(q=>capturePreparation(s,q))
+  .sort((a,b)=>Number(previousVoyage.includes(a.id))-Number(previousVoyage.includes(b.id)));
  const families=new Set<string>(),chosen:QuestionAllocation[]=[];
- for(const q of pool){const family=q.sourceFamily??q.id;if(families.has(family))continue;families.add(family);chosen.push({id:q.id,review:independentSuccess(s,q)});if(chosen.length===3)return chosen;}
+ for(const q of pool){
+  const family=q.sourceFamily??q.id;
+  if(families.has(family))continue;
+  families.add(family);
+  chosen.push({id:q.id,review:true});
+  if(chosen.length===3-answered.length)return chosen;
+ }
  throw new LearningPreparationNeeded();
 }

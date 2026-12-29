@@ -17,7 +17,7 @@ describe('automatic learning pilot',()=>{
   for(const grade of [1,2,4,5,6] as Grade[])for(const course of COURSES[grade])
   it(`${grade}:${course.id} starts without a school questionnaire; six errors are safe probes`,()=>{
     const s=fresh();startLearning(s,grade,day,'probe',course.id);
-    expect(s.study!.session!.phase).toBe('answer');expect(s.adaptive!.scope).toEqual({});
+    expect(s.study!.session!.phase).toBe(grade===1&&course.id==='medials'?'lesson':'answer');expect(s.adaptive!.scope).toEqual({});
     const answered:string[]=[];
     for(let n=0;n<6;n++){
       const r=s.study!.session!;expect(r.questions.length).toBeLessThanOrEqual(6);

@@ -1,3 +1,4 @@
+import {preparePendingCapture} from './helpers/capture';
 import { describe, expect, it } from 'vitest';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -46,7 +47,8 @@ describe('fifty new monsters and scarce S tiers',()=>{
       expect(validateFamily(structuredClone(f))).toEqual(f);
       while(r.status==='active') {answerRun(f,'quintus',r.id,r.index,questionById(r.questions[r.index])!.answer,day,0);if(r.status==='active')nextQuestion(f,'quintus',r.id,r.index);}
       expect(r.capture).toMatchObject({version:3,monster:m.id,chance:100,outcome:'pending'});
-      for(let i=0;i<3;i++)answerCapture(f,'quintus','voyage',r.id,i,questionById(r.capture!.trial!.questions[i])!.answer,day);
+      preparePendingCapture(f,'quintus','voyage',day);
+   for(let i=0;i<3;i++)answerCapture(f,'quintus','voyage',r.id,i,questionById(r.capture!.trial!.questions[i])!.answer,day);
       expect(r.capture).toMatchObject({outcome:'joined',copies:1});
       settleCapture(p,r,day,0);expect(p.owned[m.id]).toBe(1);p.equipped=m.id;
       expect(validateFamily(JSON.parse(JSON.stringify(f)))).toEqual(f);

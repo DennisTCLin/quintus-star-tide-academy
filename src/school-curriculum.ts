@@ -36,7 +36,7 @@ export function curriculumNotice(school:SchoolId|undefined,grade:1|2|4|5|6) {
   if(!school)return '學校尚未確認，目前使用通用題庫。';
   if(grade===6)return `${SCHOOL_NAMES[school]}・6 年級：教材依115學年度草案核對；開放數學、國語、英文、自然與社會歷屆補充題，實際評量範圍待確認。`;
   const prefix=`${SCHOOL_NAMES[school]}・${grade} 年級國語・${chinesePublisher(school,grade)}版`;
-  if(grade===1)return `${prefix}：優先練習家長提供的一上歷屆試卷，從拼音、辨音、聲調出發；題目使用裝置朗讀，115學年度範圍待確認。`;
+  if(grade===1)return `${prefix}：可先練認國字、讀詞語與看短句；拼音、辨音、聲調可用來複習。各校實際教到的課次待確認。`;
   return grade===4
     ? `${prefix}：優先練習家長提供的四上第一次評量歷屆試卷；115學年度範圍待確認，全部答對後接續通用題。`
     : `${prefix}：優先練習家長提供的二上第一次評量歷屆試卷，從詞語、辨音出發；115學年度範圍待確認。`;

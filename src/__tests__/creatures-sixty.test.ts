@@ -1,3 +1,4 @@
+import {preparePendingCapture} from './helpers/capture';
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -54,6 +55,7 @@ describe('sixty original creatures, append-only catalog expansion',()=>{
    expect(validateFamily(structuredClone(f))).toEqual(f);
    while(r.status==='active'){answerRun(f,'quintus',r.id,r.index,questionById(r.questions[r.index])!.answer,day,0);if(r.status==='active')nextQuestion(f,'quintus',r.id,r.index);}
    expect(r.capture).toMatchObject({version:3,monster:m.id,outcome:'pending'});
+   preparePendingCapture(f,'quintus','voyage',day);
    for(let i=0;i<3;i++)answerCapture(f,'quintus','voyage',r.id,i,questionById(r.capture!.trial!.questions[i])!.answer,day);
    expect(p.owned[m.id]).toBe(1);settleCapture(p,r,day,0);expect(p.owned[m.id]).toBe(1);p.equipped=m.id;
    expect(validateFamily(JSON.parse(JSON.stringify(f)))).toEqual(f);expect(petSkillName(m.id)).toBe(m.move);

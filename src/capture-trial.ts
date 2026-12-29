@@ -1,12 +1,9 @@
-import { isGuidedQuestion } from './adaptive-catalog';
-import { observeAdaptive, allocateCaptureMastered, allocateMastered, challengeEligible, LearningPreparationNeeded } from './adaptive-learning';
+import { observeAdaptive, allocateCaptureMastered, captureEligible, LearningPreparationNeeded } from './adaptive-learning';
 import { startLearning } from './study-review';
 import type { Family, Profile, Run } from './adventure';
 import type { IslandRun } from './island/schema';
 import { PLAYERS, type PlayerId } from './game-view';
-import { LEARNING_BANK, COURSES, questionById, type Course, type Grade } from './learning';
-import { allocateQuestions } from './learning-engine';
-import { eligibleExam } from './school-curriculum';
+import { COURSES, questionById, type Course, type Grade } from './learning';
 import { monsterById } from './monsters';
 import type { CaptureOutcome } from './creature-rules';
 
@@ -18,17 +15,7 @@ const need = (ok: unknown, message='降服挑戰已更新，請重新確認畫�
 export function createCaptureTrial(p: Profile, grade: Grade, course: Course, exclude: string[]): CaptureTrial {
   // A separate three-question assessment must never change the adventure cursor,
   // replenish ordinary rewards, or escape the child's grade/school boundary.
-  if(p.learning.adaptive)return {version:1,grade,course,questions:allocateCaptureMastered(p.learning,grade,course,exclude).map(q=>q.id),answers:[]};
-  const draft=structuredClone(p.learning);
-  let questions: string[];
-  try { questions=allocateQuestions(draft,grade,course,3,undefined,exclude).map(q=>q.id); }
-  catch {
-    const pool=LEARNING_BANK.filter(q=>q.grade===grade&&q.course===course&&!q.retired&&!q.rephraseOf&&!isGuidedQuestion(q.id)
-      &&(!q.examSources||eligibleExam(p.learning.school,grade,course,q))&&!exclude.includes(q.id));
-    need(pool.length>=3,'這個科目的降服題正在準備中，通關獎勵已保留');
-    questions=pool.slice(0,3).map(q=>q.id);
-  }
-  return {version:1,grade,course,questions,answers:[]};
+  return {version:1,grade,course,questions:allocateCaptureMastered(p.learning,grade,course,exclude).map(q=>q.id),answers:[]};
 }
 /** Reserve the earned entitlement without assigning any unlearned questions.
  * The existing pending capture survives until preparation succeeds or the child
@@ -79,7 +66,7 @@ function active(s:Family,id:PlayerId,source:CaptureSource,runId:string) {
 export function answerCapture(s:Family,id:PlayerId,source:CaptureSource,runId:string,index:number,choice:number,day:string) {
   const {p,c,t}=active(s,id,source,runId);need(!t.deferred,'先練熟這個概念，再接續降服；本次沒有扣除機會');need(index===t.answers.length);
   const q=questionById(t.questions[index]);need(q&&Number.isInteger(choice)&&choice>=0&&choice<q.options.length,'請選一個答案');
-  need(challengeEligible(p.learning,q,t.grade,t.course),'先練熟這個概念，再接續降服；本次沒有扣除機會');
+  need(captureEligible(p.learning,q,t.grade,t.course),'先練熟這個概念，再接續降服；本次沒有扣除機會');
   const correct=choice===q!.answer;t.answers.push({choice,correct});
   observeAdaptive(p.learning,q!,correct,false,day);
   if(!correct)c.outcome='escaped';
@@ -97,8 +84,8 @@ export function skipCapture(s:Family,id:PlayerId,source:CaptureSource,runId:stri
 }
 
 export function adaptCapture(s:Family,id:PlayerId,source:CaptureSource,runId:string,day:string) {
- const {p,c,t}=active(s,id,source,runId),count=3-t.answers.length;
- if(!t.deferred&&t.questions.slice(t.answers.length).every(id=>challengeEligible(p.learning,questionById(id),t.grade,t.course)))return true;
- try{const qs=t.deferred?allocateCaptureMastered(p.learning,t.grade,t.course,[]):allocateMastered(p.learning,t.grade,t.course,count,t.questions.slice(0,t.answers.length));t.questions.splice(t.answers.length,count,...qs.map(q=>q.id));delete t.deferred;return true;}
+ const {p,t}=active(s,id,source,runId),count=3-t.answers.length;
+ if(!t.deferred&&t.questions.slice(t.answers.length).every(id=>captureEligible(p.learning,questionById(id),t.grade,t.course)))return true;
+ try{const qs=allocateCaptureMastered(p.learning,t.grade,t.course,[],t.questions.slice(0,t.answers.length));t.questions.splice(t.answers.length,count,...qs.map(q=>q.id));delete t.deferred;return true;}
  catch(e){if(!(e instanceof LearningPreparationNeeded))throw e;startLearning(p.learning,t.grade,day,runId+'-learn',t.course);return 'learn';}
 }

@@ -31,7 +31,7 @@ export default function CaptureChallenge({capture,question,blocked,onPrepare,bus
    {active?<>
     <p>再連續答對三題，就能邀請{monster.name}成為夥伴。答錯一題，這次降服就會結束。</p>
     <small>{trial.grade} 年級 · 本階段不另發星幣或完成獎勵</small>
-    {blocked?<div><p>先練熟這些內容再接續降服；已答對的星星與通關獎勵都保留。</p><button disabled={busy||!online} onClick={onPrepare}>先學會，再接續降服</button></div>:question?<>
+    {blocked?<div><p>降服會從學校已教、你也自己答對過的題目挑選。可以先請家長確認學校進度，再去練習。已答對的星星與通關獎勵都保留。</p><button disabled={busy||!online} onClick={onPrepare}>先學會，再接續降服</button></div>:question?<>
      <div className="capture-prompt"><h3>{question.prompt}</h3>{(allowsReadAloud(trial.grade)||!!question.audio)&&<button aria-label={question.audio?'播放題目音檔':'聽題目'} disabled={busy||!online} onClick={()=>onListen(question,()=>setHeard(question.id))}>{question.audio?'播放題目音檔':'🔊 聽題目'}</button>}</div>
      {question.visual&&<p className="math-visual" data-learning-content>{question.visual}</p>}
      {question.image&&<img className="capture-question-image" src={question.image} alt="題目圖片"/>}
