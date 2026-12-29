@@ -1,3 +1,4 @@
+import { KANGHSUAN_FIRST_LITERACY_QUESTIONS } from './kanghsuan-first-semester-literacy';
 import { GRADE1_CHARACTER_PRACTICE } from './grade1-character-pilot';
 import { HANLIN_FOUR_DIVISION_EXAMS, HANLIN_FOUR_DIVISION_PRACTICE } from './hanlin-four-division-pilot';
 import { KANGHSUAN_SIX_QUESTIONS } from './kanghsuan-six-guided';
@@ -293,7 +294,7 @@ const heshunMath: LearningQuestion[] = heshunMathRows.map(row => ({
   examSources: row.examSources.map(source => ({ ...source, id: 'g4m20003314' })),
 }));
 LEARNING_BANK.push(...heshunMath, ...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS);
-LEARNING_BANK.push(CHENGGONG_113_MIDTERM_MATH, ...HANLIN_FOUR_DIVISION_PRACTICE, ...HANLIN_FOUR_DIVISION_EXAMS, ...GRADE1_CHARACTER_PRACTICE);
+LEARNING_BANK.push(CHENGGONG_113_MIDTERM_MATH, ...HANLIN_FOUR_DIVISION_PRACTICE, ...HANLIN_FOUR_DIVISION_EXAMS, ...GRADE1_CHARACTER_PRACTICE, ...KANGHSUAN_FIRST_LITERACY_QUESTIONS);
 LEARNING_BANK.push(...ENGLISH_FOUNDATIONS);
 LEARNING_BANK.push(...GRADE1_TONES_MEDIALS_GENERATED);
 LEARNING_BANK.push(...SCIENCE_INQUIRY_V1);
@@ -317,7 +318,7 @@ export const questionCapacity = (grade: Grade) => [...LEARNING_BANK,...ENGLISH_R
 const questionIndex = new Map([...LEARNING_BANK,...ENGLISH_REPHRASES].map((q) => [q.id, q]));
 export const questionById = (id: string) =>
   questionIndex.get(id) ?? generatedQuestion(id);
-const guidedOriginalIds = new Set([...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS, ...HANLIN_FOUR_DIVISION_PRACTICE, ...GRADE1_CHARACTER_PRACTICE].map(q => q.id));
+const guidedOriginalIds = new Set([...NANYI_FOUR_QUESTIONS, ...KANGHSUAN_SIX_QUESTIONS, ...HANLIN_FOUR_DIVISION_PRACTICE, ...GRADE1_CHARACTER_PRACTICE, ...KANGHSUAN_FIRST_LITERACY_QUESTIONS].map(q => q.id));
 export function selectQuestions(
   grade: Grade,
   course: Course,

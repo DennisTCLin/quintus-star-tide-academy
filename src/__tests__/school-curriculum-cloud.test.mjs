@@ -63,5 +63,39 @@ suite('authenticated school routing and adaptive readiness',()=>{
    const other=await call('login',{username,password:'0742'});expect(other.status).toBe(200);expect(other.data.family).toEqual(first.data.family);
   });
  }
+ it('unlocks only the confirmed Kang Hsuan lesson and synchronizes character practice',async()=>{
+  const c=clients.jasper, player='qingqing', topic='1:medials:kx1b1-l1', later='1:medials:kx1b1-l2';
+  const original=newFamily(), p=original.profiles[player];p.coins=735;p.tickets=5;
+  await api.pool.query('UPDATE game_states SET family=$2 WHERE account_id=$1',[c.accountId,original]);
+  const initial=await call('admin/parent/'+c.memberId,undefined,admin);
+  expect(initial.status).toBe(200);
+  expect(initial.data.schoolProgress.find(t=>t.id===topic)?.exposure).toBe('unknown');
+  let st=(await call('state',undefined,c)).data;
+  const request=command=>({id:randomUUID(),revision:st.family.revision,command:{player,...command}});
+  const forged=await call('command',request({type:'learning-progress',topic:later,state:'taught'}),c);
+  expect(forged.status).toBe(403);
+  const confirmed=await call('admin/parent/'+c.memberId,{topic,state:'taught'},admin);
+  expect(confirmed.status).toBe(200);
+  expect(confirmed.data.schoolProgress.find(t=>t.id===topic)?.exposure).toBe('taught');
+  expect(confirmed.data.schoolProgress.find(t=>t.id===later)?.exposure).toBe('unknown');
+  st=(await call('state',undefined,c)).data;
+  async function send(command){
+   const result=await call('command',request(command),c);
+   expect(result.status,JSON.stringify(result.data)).toBe(200);
+   st=result.data;
+  }
+  await send({type:'review-start',mode:'learn',course:'medials'});
+  expect(st.learningLessons[player]).toMatchObject({topic,lessonBased:true});
+  expect(st.learningLessons[player].example.id).toBe('kx1b1-l1-example');
+  expect(st.studyQuestions[player]).toBeUndefined();
+  await send({type:'learning-lesson',sessionId:st.family.profiles[player].learning.study.session.id,index:0,done:true});
+  const q=st.studyQuestions[player];
+  expect(q.id).toBe('kx1b1-l1-foundation-1');
+  expect(q.answer).toBeUndefined();
+  const other=await call('login',{username:'jasper',password:'0742'});
+  expect(other.status).toBe(200);
+  expect(other.data.studyQuestions[player]).toEqual(q);
+  expect(ledger(other.data.family.profiles[player])).toEqual(ledger(p));
+ });
  it('rejects school/grade spoofing and unavailable younger courses without changing any save',async()=>{const c=clients.jimmy,before=await raw(c),st=(await call('state',undefined,c)).data;for(const extra of [{course:'science'},{course:'social'},{course:'math',school:'dongmen'},{course:'math',grade:5}]){const r=await call('command',{id:randomUUID(),revision:st.family.revision,command:{type:'start',player:'feifei',practice:false,...extra}},c);expect(r.status).toBe(400);}expect(await raw(c)).toEqual(before);});
 });

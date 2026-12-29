@@ -346,5 +346,6 @@ export function publicLearningLesson(s:LearningState) {
  const challengeReady=r.status==='complete'&&(!t.guided||!!r.answers[r.index]&&!r.assisted&&
   schoolExposure(s,t.id)==='taught'&&learningReadiness(s).topics.has(t.id))&&hasChallengeCapacity(s,t.grade,t.course);
  return {topic:t.id,title:t.title,lesson:t.lesson,challengeReady,exposure:schoolExposure(s,t.id)??'unknown',...(stage?{stage}:{}),
+  ...(t.guided?.foundations ? {lessonBased:true as const} : {}),
   ...(r.phase==='lesson'?{example:teachingExample(example)}: {})};
 }

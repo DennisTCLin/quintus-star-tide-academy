@@ -41290,6 +41290,222 @@
       "status": "approved",
       "reviewer": "逐題核對國字、詞義、語境與選項唯一性，原創入門練習",
       "evidence": "docs/content-review/grade1-character-context.json"
+    },
+    "kx1b1-l1-example": {
+      "hash": "e2e50982d0987f5f7194995e9da67264f0713707a25f5daccfd4c5ee29771adb",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l1-foundation-1": {
+      "hash": "727b01ab73d9ff54a4ad594667c7bbca3d1068d8a0b01836e885076fe8c67271",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l1-foundation-2": {
+      "hash": "cacf3de8b269481ed156b234247a76e491883f51cfbcc7addb7375af66e57eeb",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l1-sentence-1": {
+      "hash": "b4e6bef4a7e09a2bf54732b4c673a72defcf9bfb0a8304da58c129accb1da26b",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l1-sentence-2": {
+      "hash": "6ca197948c2e3d4688324451b17b514303edc4b742c73126ec84d46b5914ea81",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "g1c-tcool-20003305-l1": {
+      "hash": "a955e937cc3b1f08078fd17dce6dfd5c252652027d34936741986cc46bfa3d13",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l2-example": {
+      "hash": "0fcd756d8b29ee4f83be2df57c14d2025be679519c1b36955b2f95665741e822",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l2-foundation-1": {
+      "hash": "3dfef9190f176508c7ceeacbac09ada984b6e22e12986b0f5e9d48db4016c419",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l2-foundation-2": {
+      "hash": "5adb6faae407708a560a3a1a1c60bf8cd20fad908f4564d87813dd878e8bc8b0",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l2-sentence-1": {
+      "hash": "a8871945bc936480c86ae66cf2d0c700d05f2a14d40031b33b25001311037195",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l2-sentence-2": {
+      "hash": "f74ece9f2e1cdc9fae3ef691adc6e062b7045ab648ddb6dd7ee69e40cb70135b",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "g1c-tcool-20003305-l2": {
+      "hash": "17d8d589418e87fdefbc6446d0bf959e179014615054db8a9a0f167373f2b50e",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l3-example": {
+      "hash": "0da09ca81194691223424860fd684870ff40aa6a45e0a1339ec8581052752c87",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l3-foundation-1": {
+      "hash": "19c0e1178a36da8121d4969c11896895255d830193c716860cf653dde8d71e65",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l3-foundation-2": {
+      "hash": "b0967a2a597ae0737715b9fc0ba76d22af97614335bd4a7a523cc4b0f19a6a97",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l3-sentence-1": {
+      "hash": "97276d01333af4b3edb8cdd2022e06208d575ff68fa5c058dbb22ddb98ab3621",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l3-sentence-2": {
+      "hash": "66b149c3790876a4614320fc9987b602a276d095ee371c44a3f13e61782f4807",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "g1c-tcool-20003305-l3": {
+      "hash": "2ed8eeb9bc938c4d8cbbedc85d44441f6017e5c4843971eacdb243c6e9072161",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l4-example": {
+      "hash": "ccfe8e82757eae06fc3e47a2f41ec2bb445ce2f7536a4a2c06b12b3c6105c118",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l4-foundation-1": {
+      "hash": "225feb2ee809d66f4eb8566bd81df08cd6504f716a02142239c846436b76d303",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l4-foundation-2": {
+      "hash": "f0692de13693b6e650e05ce1494db2fd306934c0eb77d5d517bfea2dfc1845e1",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l4-sentence-1": {
+      "hash": "8366dd078223e7a4a379f4c2eb3f4934903b11baed65412afbd4ea14991da7b0",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l4-sentence-2": {
+      "hash": "7c5741641a1a0d8c8308f4d0814741f492a809049c3d49e0b461b92994fcdefe",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "g1c-tcool-20003305-l4": {
+      "hash": "495a4f0838967adc93e763d8b9cf426578b3d3ec8443e6664a71731be573a06c",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l5-example": {
+      "hash": "5d7671d07304c19f76400d4f05188d5de23e4fb998c97584e3ee46ece03866c9",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l5-foundation-1": {
+      "hash": "48fa71bb8ecf5eeef6426bec835aa773eb994a9b3930ed1377766478ee04ee61",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l5-foundation-2": {
+      "hash": "51c43533165fbbcbe97ae26568c48cb16c98d6eb7c3ce56bdad7304de6043040",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l5-sentence-1": {
+      "hash": "10cfe30ab71620f04242d753de01735f0fa831e04068cbc7650f3d9c304cdea4",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l5-sentence-2": {
+      "hash": "f87fcbe222d5a3bb460bae0efbdf7bac64b4b044fa373a9181c21ef698ed1165",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "g1c-tcool-20003305-l5": {
+      "hash": "6eb58890b1cef0264357508a51bab86067f81ce2fdda735a531a974772519078",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l6-example": {
+      "hash": "8e6f3475921dd1fae1e48fa9526942fa6d263f3536ae3b2cb21d5aa506346401",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l6-foundation-1": {
+      "hash": "ca78179f46dba47a4ee078aa6a011edaa7a83817d597097fb1742e9dc6b7bcdd",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l6-foundation-2": {
+      "hash": "e1e71474b1c94f268d0b34a96df2114d55786d948b9c470719a203495a2006e3",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l6-sentence-1": {
+      "hash": "884c644d59fb9d8e03e6d8b45ba8d0284ac0a130b443f9238d0f8d778fe56617",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "kx1b1-l6-sentence-2": {
+      "hash": "5b9754ab3d03196d6685f3d80e45e88bc760805f046a773900f295385fe12a61",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
+    },
+    "g1c-tcool-20003305-l6": {
+      "hash": "16e7298b1522f1ae78a8bc419313db0cc5b61f1384884f4af2ed463fd35f1ca3",
+      "status": "approved",
+      "reviewer": "國字、詞義、句意逐題驗證。歷屆題另人工比對題本答本與課次。",
+      "evidence": "docs/content-review/kanghsuan-first-semester-literacy.json"
     }
   },
   "templates": {

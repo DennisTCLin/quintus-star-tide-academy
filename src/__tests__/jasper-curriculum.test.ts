@@ -1,3 +1,4 @@
+import {KANGHSUAN_FIRST_LITERACY_QUESTIONS} from '../kanghsuan-first-semester-literacy';
 import {FINALS_NEXT100_20261107} from '../finals-next100-20261107';
 import {it,expect} from 'vitest';
 import {coursePublisher,eligibleExam,schoolDisplayName} from '../school-curriculum';
@@ -11,12 +12,13 @@ import {newFamily,startRun,validateFamily} from '../adventure';
 it('routes only verified first-grade subjects to existing exams',()=>{
  expect(schoolDisplayName('xingan')).toContain('幸安');
  const chinese=LEARNING_BANK.filter(q=>!q.retired&&q.grade===1&&eligibleExam('xingan',1,q.course,q));
- expect(new Set(chinese.filter(q=>q.course!=='math').map(q=>q.id))).toEqual(new Set([...GRADE1_CHINESE_EXAMS,...FINALS_NEXT100_20261107.filter(q=>q.grade===1&&q.subject==='chinese'),...FINALS_ROUND3_20261107.filter(q=>q.grade===1&&q.subject==='chinese'),...FINALS_FOLLOWUP_20261107.filter(q=>q.grade===1&&q.subject==='chinese')].map(q=>q.id)));expect(chinese.filter(q=>q.course==='math')).toHaveLength(207);
+ expect(new Set(chinese.filter(q=>q.course!=='math').map(q=>q.id))).toEqual(new Set([...GRADE1_CHINESE_EXAMS,...KANGHSUAN_FIRST_LITERACY_QUESTIONS.filter(q=>q.examSources?.length),...FINALS_NEXT100_20261107.filter(q=>q.grade===1&&q.subject==='chinese'),...FINALS_ROUND3_20261107.filter(q=>q.grade===1&&q.subject==='chinese'),...FINALS_FOLLOWUP_20261107.filter(q=>q.grade===1&&q.subject==='chinese')].map(q=>q.id)));expect(chinese.filter(q=>q.course==='math')).toHaveLength(207);
  for(const course of ['tones','medials','pairs','math'] as const){
   const s={...freshLearning(),school:'xingan' as const};
   expect(()=>validateLearning(s,1)).not.toThrow();
   const qs=allocateQuestions(s,1,course,6).map(q=>questionById(q.id)!);
   expect(qs.every(q=>q.grade===1&&q.examSources?.length&&q.publisher===(course==='math'?'翰林':'康軒'))).toBe(true);
+  expect(qs.some(q=>q.examSources?.some(source=>source.id==='g1chHeshun114'))).toBe(false);
  }
  for(const grade of [2,4,5,6] as const)for(const course of ['chinese','math','english','science','social'])expect(coursePublisher('xingan',grade,course)).toBeUndefined();
  expect(coursePublisher('xingan',1,'english')).toBeUndefined();
