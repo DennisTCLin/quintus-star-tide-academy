@@ -1,4 +1,5 @@
 export const EXAM_SOURCES = {
+  g1chHeshun114:{school:'臺南市和順國小',year:114,grade:1,publisher:'康軒',book:'第1冊',file:'和順國小114學年度第一學期第二次評量一年級國語科',publisherEvidence:'同年度選書公告與教育百科字表；第1冊與115學年度課次交集逐題核對',status:'active',phase:'final',scope:'僅核准第1至6課各一題單一概念改編。'},
   g4mDunhua112:{school:'臺北市敦化國小',year:112,grade:4,publisher:'翰林',book:'第7冊',file:'敦化國小112學年度上學期期中四年級數學卷',publisherEvidence:'來源學校112學年度教科書版本一覽表及翰林第7冊除法單元說明',status:'active',phase:'midterm',scope:'僅逐題核准除法第4單元一-7與二-6；以概念對應現行學校進度，不沿用舊單元編號。'},
   g4mChenggong113:{school:'彰化縣成功國小',year:113,grade:4,publisher:'南一',book:'第7冊',file:'彰化縣成功國小113學年度上學期第一次評量數學科考試卷',publisherEvidence:'成功國小113學年度第一學期教科書選用表；見 docs/content-review/chenggong113-g4-math.json',status:'active',phase:'midterm',scope:'第4單元四位數除以一位數的自足應用題'},
   g4m20003314:{school:'臺南市和順國小',year:114,grade:4,publisher:'南一',book:'第7冊',file:'臺南市和順國小114學年度第一學期第二次評量四年級數學科',publisherEvidence:'和順國小114學年度選書公告與南一四上教學計畫',status:'active',phase:'final',scope:'第二次評量，逐題核准第6至9單元的自足文字題。'},

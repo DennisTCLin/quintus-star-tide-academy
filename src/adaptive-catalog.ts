@@ -1,3 +1,4 @@
+import { KANGHSUAN_FIRST_LITERACY_TOPICS } from './kanghsuan-first-semester-literacy';
 import { GRADE1_CHARACTER_TOPIC } from './grade1-character-pilot';
 import { HANLIN_FOUR_DIVISION_TOPIC } from './hanlin-four-division-pilot';
 import { KANGHSUAN_SIX_TOPICS } from './kanghsuan-six-guided';
@@ -11,7 +12,7 @@ import { GENERATED_POOLS, generatedId } from './question-generator';
  * Unknown questions remain in the bank/history, but cannot enter adaptive assessment.
  * These are original foundation lessons; publisher-aligned exams need an explicit mapping.
  */
-export type LearningTopic = { id:string; grade:Grade; course:Course; title:string; lesson:string; questions:string[]; prerequisite?:string; guided?:{example:string; publisher?:Publisher; school?:SchoolId; requiresTaught?:true; application:readonly string[]} };
+export type LearningTopic = { id:string; grade:Grade; course:Course; title:string; lesson:string; questions:string[]; prerequisite?:string; guided?:{example:string; publisher?:Publisher; school?:SchoolId; requiresTaught?:true; foundations?:readonly string[]; application:readonly string[]} };
 export const LEARNING_TOPICS: LearningTopic[] = [];
 const ids = (prefix:string, numbers:number[]) => numbers.map(n=>prefix+String(n).padStart(2,'0'));
 function add(grade:Grade,course:Course,key:string,title:string,lesson:string,questions:string[],prerequisite?:string) {
@@ -108,7 +109,7 @@ for (const {key,title,lesson,example,practice,application} of KANGHSUAN_SIX_TOPI
   LEARNING_TOPICS.push({id:`6:chinese:${key}`,grade:6,course:'chinese',title,lesson,questions:practice,
     guided:{example,publisher:'康軒',school:'jianan',application}});
 }
-LEARNING_TOPICS.push(HANLIN_FOUR_DIVISION_TOPIC, GRADE1_CHARACTER_TOPIC);
+LEARNING_TOPICS.push(HANLIN_FOUR_DIVISION_TOPIC, GRADE1_CHARACTER_TOPIC, ...KANGHSUAN_FIRST_LITERACY_TOPICS);
 export const TOPIC_BY_ID = Object.fromEntries(LEARNING_TOPICS.map(t=>[t.id,t]));
 const QUESTION_TOPIC = new Map<string,LearningTopic>();
 for(const t of LEARNING_TOPICS)for(const id of t.questions)QUESTION_TOPIC.set(id,t);

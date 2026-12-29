@@ -67,8 +67,13 @@ export function progressiveQuestionReady(s:LearningState,q:LearningQuestion,read
  if(!guidedTopicMatches(s,topic)||(exam&&!examEvidenceMatches(s.school,q)))return false;
  if((topic.guided||exam)&&!guidedTopicOpen(s,topic,ready))return false;
  if(topic.guided){
+  const application=isApplication(topic,q.id);
+  if((exam||application)&&topic.guided.foundations?.some(id=>{
+   const practice=questionById(id);
+   return !practice||!independentSuccess(s,practice);
+  }))return false;
   if(exam)return schoolExposure(s,topic.id)==='taught'&&(ready??learningReadiness(s)).topics.has(topic.id);
-  if(isApplication(topic,q.id))return (ready??learningReadiness(s)).guidedFoundations.has(topic.id);
+  if(application)return (ready??learningReadiness(s)).guidedFoundations.has(topic.id);
  }
  if(!exam)return true;
  const practiceFamilies=new Set<string>();

@@ -1,0 +1,31 @@
+{
+  "scope": "康軒一上國語第1冊第1至6課。課名依115學年度教學計畫核對，字詞和句型另與114學年度教育百科及原卷交叉比對。首冊注音和第1冊課文分開。學校計畫不當作個別孩子已教進度。",
+  "references": [
+    "https://schoolweb.tn.edu.tw/~hses_www/modules/tadnews/index.php?files_sn=8589&op=tufdl#page=1",
+    "https://pedia.cloud.edu.tw/Bookmark/Textword?category=%E5%9C%8B%E8%AA%9E&degree=1&press=%E5%BA%B7%E8%BB%92%E7%89%88&year=114_1",
+    "https://www.studyark.org/doc/1991.html",
+    "https://www.haps.tp.edu.tw/nss/p/101"
+  ],
+  "source": {
+    "sourceId": "20003305",
+    "school": "臺南市和順國小",
+    "year": 114,
+    "semester": 1,
+    "grade": 1,
+    "phase": "第二次評量",
+    "publisher": "康軒",
+    "book": "第1冊",
+    "questionSha256": "aea263cd75aa757830100e362033509c5c8bb743767a851423d796f120650c30",
+    "answerSha256": "f1779473463d9a825a954a9e6f0e898852137585442d5a3a0f1cb04ecf11a915",
+    "answerEvidence": "人工看過題本和附紅筆答案版的兩頁。範圍只涵蓋六個標明題號、語境獨立並逐題比對的改編。"
+  },
+  "lessonChecks": [
+    {"lesson":1,"name":"拍拍手","practiceAnswers":["左手","右","左手","弟弟","右手"],"exam":{"page":2,"locator":"四-4","answer":"左","check":"附解圈左。方向用左；佐、作不能與腳組成該方向詞。"}},
+    {"lesson":2,"name":"這是誰的","practiceAnswers":["我","誰","小安","小安的","阿樂的"],"exam":{"page":2,"locator":"七-3","answer":"你","check":"答案1。哥哥是聽話的人，所以接著問你呢。"}},
+    {"lesson":3,"name":"秋千","practiceAnswers":["姐姐","秋","一起","哥哥","看書"],"exam":{"page":2,"locator":"四-3（第一空）","answer":"海","check":"第一空附解圈海。加上大海線索，只保留海邊的子題。"}},
+    {"lesson":4,"name":"大個子，小個子","practiceAnswers":["找","兩","個子比較小的人","鉛筆","兩個"],"exam":{"page":1,"locator":"一（兩側的空格）","answer":"兩","check":"附解寫兩。用左側與右側建立兩側語意，避免引用原卷整段或依賴其餘空格。"}},
+    {"lesson":5,"name":"比一比","practiceAnswers":["箱子裡面","外","比","紅筆","朋友"],"exam":{"page":2,"locator":"四-5","answer":"比","check":"附解圈比。比較是正確詞語。"}},
+    {"lesson":6,"name":"小路","practiceAnswers":["也","路","長短","兩個人都走","白花和紅花"],"exam":{"page":2,"locator":"九-2","answer":"你在看書，他也在看書。","check":"附解與原句主動作者、動作均相同；改成可判分單選，不聲稱評量自由造句。"}}
+  ],
+  "held": "其他卷與題仍待逐題核定；未將原有注音卷重複計為第1冊識字題，未收缺附圖、整段課文才能作答、聽力或不適合用單選評量的題。"
+}

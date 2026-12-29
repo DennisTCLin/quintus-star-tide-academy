@@ -54,7 +54,7 @@ export default function StudyReview({ lesson, session: r, question: q, grade, bu
   const chrome=<header className="pilot-header"><span>🧭 {r?.mode==='learn'?'自動領航':'複習'}</span>{r&&<span className="pilot-steps" aria-label={`第 ${r.index+1} 題，共 ${r.questions.length} 題`}>{r.questions.map((_,i)=><i key={i} className={i<r.index||i===r.index&&r.settled?'done':i===r.index?'current':''}/>)}</span>}<button className="pilot-rest" aria-label="休息，保留進度" disabled={locked} onClick={()=>void rest()}>⏸</button></header>;
   const frame = (content: ReactNode) => <section className="f-panel study-session pilot-session" aria-label={r?.mode==='learn'?'領航題目':'複習題目'}>{chrome}
     <StudyBattle session={r} companion={companion} opponent={opponent} reduced={reduced} motion={battle.motion} onSkip={battle.skip} />
-    <div className="pilot-controls">{content}</div>
+    <div className="pilot-controls">{lesson?.lessonBased&&<p className="study-eyebrow">{lesson.title}</p>}{content}</div>
   </section>;
   if(!r)return frame(<><h1 ref={heading} tabIndex={-1}>去哪一座島？</h1><div className="pilot-courses">{COURSES[grade].map(c=><button className="f-primary" key={c.id} disabled={locked} onClick={()=>onStart('learn',c.id)}>{c.name}</button>)}</div></>);
   if(r.status==='paused'||r.phase==='scope')return frame(<><h1 ref={heading} tabIndex={-1}>接著玩</h1><button className="f-primary" disabled={locked} onClick={()=>onStart(r.mode,r.course)}>▶ 繼續</button></>);
@@ -62,6 +62,7 @@ export default function StudyReview({ lesson, session: r, question: q, grade, bu
   if(r.mode==='learn'&&!lesson)return resumeUpdatedStudy();
   if(r.mode==='learn'&&r.phase==='lesson')return frame(<>
     <div className="pilot-heading"><h1 ref={heading} tabIndex={-1}>一起看</h1>{showSpeech&&<button aria-label="聽示範" disabled={locked} onClick={()=>speak([lesson?.example?.prompt,lesson?.example?.options[lesson.example.answer]?.text,lesson?.example?.explanation??lesson?.lesson].filter(Boolean).join('。'),onError)}>🔊 聽</button>}</div>
+    {lesson?.lessonBased&&<p>{lesson.lesson}</p>}
     {lesson?.example&&<div className="pilot-example"><QuestionPrompt question={lesson.example} grade={grade}/>{lesson.example.visual&&<p className="math-visual">{lesson.example.visual}</p>}<QuestionFigure question={lesson.example} onReady={lessonFigure.onReady}/>
       {lesson.example.audio&&<button aria-label="聽示範題的聲音" onClick={()=>playRecording(lesson.example!.audio!,lesson.example!.end,()=>{},onError)}>👂 聽聲音</button>}
       <p className="pilot-solution">→ <ChoiceView choice={lesson.example.options[lesson.example.answer]} grade={grade}/></p><p>{lesson.example.explanation}</p></div>}

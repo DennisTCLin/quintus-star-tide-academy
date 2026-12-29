@@ -6,7 +6,7 @@ export const EXPECTED_CHILD_CURRICULA=[
  ['alston','alston',6,'jianan',{chinese:['康軒',399],math:['康軒',363],english:['何嘉仁',150],science:['翰林',393],social:['康軒',180]}],
  ['jimmy','feifei',2,'nantun',{words:['康軒',194],pairs:['康軒',53],math:['南一',259]}],
  ['feifei','feifei',2,'yongchun',{words:['康軒',194],pairs:['康軒',53],math:['南一',259]}],
- ['olivia','doudou',1,'yongchun',{tones:['康軒',29],medials:['康軒',22],pairs:['康軒',198],math:['翰林',207]}],
- ['sunny','qingqing',1,'yongchun',{tones:['康軒',29],medials:['康軒',22],pairs:['康軒',198],math:['翰林',207]}],
- ['jasper','qingqing',1,'xingan',{tones:['康軒',29],medials:['康軒',22],pairs:['康軒',198],math:['翰林',207]}],
+ ['olivia','doudou',1,'yongchun',{tones:['康軒',29],medials:['康軒',28],pairs:['康軒',198],math:['翰林',207]}],
+ ['sunny','qingqing',1,'yongchun',{tones:['康軒',29],medials:['康軒',28],pairs:['康軒',198],math:['翰林',207]}],
+ ['jasper','qingqing',1,'xingan',{tones:['康軒',29],medials:['康軒',28],pairs:['康軒',198],math:['翰林',207]}],
 ] as const;
