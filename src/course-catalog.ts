@@ -28,10 +28,10 @@ export const COURSES: Record<
     },
     {
       id: "medials",
-      name: "拼音",
-      zy: "ㄆㄧㄣ ㄧㄣ",
+      name: "國字與拼音",
+      zy: "ㄍㄨㄛˊ ㄗˋ ㄩˇ ㄆㄧㄣ ㄧㄣ",
       icon: "🧩",
-      description: "拼讀注音，把聲音接起來",
+      description: "認國字、讀詞語，注音複習",
     },
     {
       id: "pairs",

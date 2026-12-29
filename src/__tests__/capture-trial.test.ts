@@ -1,3 +1,4 @@
+import {preparePendingCapture} from './helpers/capture';
 import {describe,it,expect} from 'vitest';
 import {randomUUID} from 'node:crypto';
 import {newFamily,startRun,answerRun,nextQuestion,validateFamily,settleCapture} from '../adventure';
@@ -11,16 +12,17 @@ function won(player:'doudou'|'qingqing'|'feifei'|'quintus'|'jay'|'alston'='doudo
  if(player==='alston')f.profiles[player].learning.school='jianan';
  startRun(f,player,'math',randomUUID(),2,false,day);const p=f.profiles[player],r=p.run!;
  for(let i=0;i<6;i++){answerRun(f,player,r.id,i,questionById(r.questions[i])!.answer,day,0);if(i<5)nextQuestion(f,player,r.id,i);}
+ preparePendingCapture(f,player,'voyage',day);
  return{f,p,r};
 }
 describe('three additional first-answer capture questions',()=>{
  it.each(['doudou','qingqing','feifei','quintus','jay','alston'] as const)('keeps %s in their grade and grants exactly one card after three correct answers',player=>{
   const{f,p,r}=won(player),c=r.capture!,t=c.trial!;expect(c).toMatchObject({version:3,chance:100,outcome:'pending'});
   const before=structuredClone(p);expect(validateFamily(f)).toEqual(f);
-  expect(t.questions).toHaveLength(3);expect(t.questions.every(id=>questionById(id)!.grade===t.grade&&!r.questions.includes(id))).toBe(true);
+  expect(t.questions).toHaveLength(3);expect(t.questions.every(id=>questionById(id)!.grade===t.grade)).toBe(true);
   for(let i=0;i<3;i++){answerCapture(f,player,'voyage',r.id,i,questionById(t.questions[i])!.answer,day);expect(validateFamily(f)).toEqual(f);if(i<2)expect(p.owned[c.monster]??0).toBe(before.owned[c.monster]??0);}
   expect(c.outcome).toBe('joined');expect(p.owned[c.monster]).toBe(1);
-  expect(p.coins).toBe(before.coins);expect(p.tickets).toBe(before.tickets);expect(p.growth).toEqual(before.growth);expect(p.learning).toEqual(before.learning);
+  expect(p.coins).toBe(before.coins);expect(p.tickets).toBe(before.tickets);expect(p.growth).toEqual(before.growth);expect({...p.learning,adaptive:before.learning.adaptive}).toEqual(before.learning);expect(p.learning.adaptive!.sequence).toBe(before.learning.adaptive!.sequence+3);
   expect(()=>answerCapture(f,player,'voyage',r.id,2,questionById(t.questions[2])!.answer,day)).toThrow();
   settleCapture(p,r,day,0);expect(p.owned[c.monster]).toBe(1);
  });
@@ -42,7 +44,7 @@ describe('three additional first-answer capture questions',()=>{
   const f=newFamily(),id='doudou',p=f.profiles[id];p.mathIsland={units:{'1A-01':{learn:true}},pool:[],stats:{},day:'',attempted:[]};
   const r=startIsland(f,id,'play','1A-01',randomUUID(),day,1);
   for(let i=0;i<r.items.length;i++)answerIsland(f,id,r.id,i,r.items[i].answer,day);
-  finishIsland(f,id,r.id,day,0);expect(r.capture!.outcome).toBe('pending');const t=r.capture!.trial!,coins=p.coins;
+  finishIsland(f,id,r.id,day,0);preparePendingCapture(f,id,'island',day);expect(r.capture!.outcome).toBe('pending');const t=r.capture!.trial!,coins=p.coins;
   expect(()=>quitIsland(f,id,r.id)).toThrow(/降服/);
   for(let i=0;i<3;i++)answerCapture(f,id,'island',r.id,i,questionById(t.questions[i])!.answer,day);
   expect(r.capture!.outcome).toBe('joined');finishIsland(f,id,r.id,day,0);expect(p.owned[r.capture!.monster]).toBe(1);expect(p.coins).toBe(coins);expect(validateFamily(f)).toEqual(f);

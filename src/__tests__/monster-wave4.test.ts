@@ -1,3 +1,4 @@
+import {preparePendingCapture} from './helpers/capture';
 import {describe,it,expect} from 'vitest';
 import {MONSTER_CATALOG,MONSTER_COMPANIONS,monsterEligible,chooseMonster} from '../monsters';
 import {ROSTER,petSkill,petSkillName,petSkillDescription,newBattle,battleMove} from '../game-view';
@@ -26,6 +27,7 @@ describe('thirty released giant and mechanical bosses',()=>{
    startRun(f,'quintus','math','boss-'+m.id,0,false,day);const r=p.run!;delete r.encounter.route;r.encounter.variant=m.id;r.encounter.monster=m.family;r.encounter.combat!.foe=encounterStats(2,m.rarity,r.encounter.level);
    for(let i=0;i<6;i++){answerRun(f,'quintus',r.id,i,questionById(r.questions[i])!.answer,day);if(i<5)nextQuestion(f,'quintus',r.id,i);}
    expect(p.owned[m.id]).toBeUndefined();const coins=p.coins;
+   preparePendingCapture(f,'quintus','voyage',day);
    for(let i=0;i<3;i++)answerCapture(f,'quintus','voyage',r.id,i,questionById(r.capture!.trial!.questions[i])!.answer,day);
    expect(p.owned[m.id]).toBe(1);expect(p.coins).toBe(coins);expect(validateFamily(JSON.parse(JSON.stringify(f)))).toEqual(f);
   }

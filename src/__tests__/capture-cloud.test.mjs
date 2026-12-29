@@ -1,3 +1,4 @@
+import {topicForQuestion} from '../adaptive-catalog';
 import {preparedFamily} from './helpers/adaptive-fixture.mjs';
 import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 const rng = vi.hoisted(() => ({ value: 0 }));
@@ -70,6 +71,32 @@ suite("capture transactions, legacy receipts and three-question guarantees (Post
     expect({...p.learning,adaptive:reward.learning.adaptive}).toEqual(reward.learning);expect(p.learning.adaptive.sequence).toBe(reward.learning.adaptive.sequence+3);
     const replay=await call('command',command(c,{type:'capture-answer',source:'voyage',runId:run.id,index:2,choice:0}),c);expect(replay.status).toBe(400);
     const login=await call('login',{username:c.username,password});expect(login.data.family.profiles.quintus.owned[monster]).toBe(1);
+  });
+  it("hides the remaining question after school scope changes while preserving an answered capture", async () => {
+    const c=await client();
+    await seed(c,f=>f.profiles.quintus.run.captureRule='three-correct-v1');
+    c.state=(await call('command',lastAnswer(c),c)).data;
+    const runId=c.state.family.profiles.quintus.run.id;
+    const first=c.state.captureQuestions[runId];
+    const accepted=await call('command',command(c,{type:'capture-answer',source:'voyage',runId,index:0,choice:questionById(first.id).answer}),c);
+    expect(accepted.status).toBe(200);
+    c.state=accepted.data;
+    const second=c.state.captureQuestions[runId];
+    const topic=topicForQuestion(second.id);
+    const before=c.state.family.profiles.quintus;
+    const changed=await call('command',command(c,{type:'learning-progress',topic:topic.id,state:'not-yet'}),c);
+    expect(changed.status).toBe(200);
+    c.state=changed.data;
+    const after=c.state.family.profiles.quintus;
+    expect(c.state.captureQuestions[runId]).toBeUndefined();
+    expect(c.state.captureBlocks[runId]).toBe(true);
+    expect(after.run.capture.trial.questions).toEqual(['','','']);
+    expect(after.run.capture.trial.answers).toEqual(before.run.capture.trial.answers);
+    expect(after.run.capture.outcome).toBe('pending');
+    for(const key of ['coins','tickets','growth','rewardStars','rewardRounds','owned','captureQuota'])expect(after[key]).toEqual(before[key]);
+    const stale=await call('command',command(c,{type:'capture-answer',source:'voyage',runId,index:1,choice:questionById(second.id).answer}),c);
+    expect(stale.status).toBe(400);
+    expect((await state(c)).family.profiles.quintus.run.capture.trial.answers).toHaveLength(1);
   });
   it("persists a wrong capture answer without retry, keeps rewards and isolates another account",async()=>{
     const c=await client();await seed(c,f=>f.profiles.quintus.run.captureRule='three-correct-v1');

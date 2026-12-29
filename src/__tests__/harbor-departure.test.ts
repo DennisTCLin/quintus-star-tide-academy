@@ -1,3 +1,4 @@
+import {preparePendingCapture} from './helpers/capture';
 import {describe,it,expect} from 'vitest';
 import {randomUUID} from 'node:crypto';
 import {newFamily,startRun,answerRun,nextQuestion} from '../adventure';
@@ -38,6 +39,7 @@ describe('single harbor departure destination',()=>{
  it('returns to the ordinary destination after skip, a wrong answer, or successful capture',()=>{
   for(const action of ['skip','wrong','correct']){
    const {f,p,id}=voyage(true),r=p.run!,t=r.capture!.trial!;
+   if(action!=='skip')preparePendingCapture(f,id,'voyage',day);
    if(action==='skip')skipCapture(f,id,'voyage',r.id);
    else for(let i=0;i<(action==='correct'?3:1);i++){const q=questionById(t.questions[i])!;answerCapture(f,id,'voyage',r.id,i,action==='correct'?q.answer:(q.answer+1)%q.options.length,day);}
    expect(harborDeparture(p).kind).toBe('picker');

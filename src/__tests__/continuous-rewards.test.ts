@@ -1,3 +1,4 @@
+import {preparePendingCapture} from './helpers/capture';
 import { describe, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { newFamily, validateFamily, startRun, answerRun, nextQuestion } from '../adventure';
@@ -5,7 +6,15 @@ import { questionById } from '../learning';
 import { restoreFamily } from '../family-store';
 import { startIsland, answerIsland, finishIsland } from '../island/server';
 import {answerCapture} from '../capture-trial';
-function completeCapture(f:ReturnType<typeof newFamily>,id:'quintus'|'doudou',source:'voyage'|'island',date:string){const r=source==='voyage'?f.profiles[id].run!:f.profiles[id].mathIsland!.run!;if(r.capture?.outcome==='pending')for(let i=0;i<3;i++)answerCapture(f,id,source,r.id,i,questionById(r.capture.trial!.questions[i])!.answer,date);}
+function completeCapture(f:ReturnType<typeof newFamily>,id:'quintus'|'doudou',source:'voyage'|'island',date:string){
+ const p=f.profiles[id],r=source==='voyage'?p.run!:p.mathIsland!.run!;
+ if(r.capture?.outcome!=='pending')return;
+ // Keep the legacy economy fixture on the original voyage allocation for subsequent runs.
+ const before=p.learning.adaptive;
+ preparePendingCapture(f,id,source,date);
+ for(let i=r.capture.trial!.answers.length;i<3;i++)answerCapture(f,id,source,r.id,i,questionById(r.capture.trial!.questions[i])!.answer,date);
+ if(!before)delete p.learning.adaptive;
+}
 const day='2026-10-25';
 function voyage(f:ReturnType<typeof newFamily>,id:'quintus'|'doudou'='quintus',date=day) {
  startRun(f,id,'math',randomUUID(),1,false,date);

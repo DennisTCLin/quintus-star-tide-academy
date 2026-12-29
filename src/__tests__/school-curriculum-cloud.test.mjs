@@ -36,7 +36,11 @@ suite('authenticated school routing and adaptive readiness',()=>{
     const papers=LEARNING_BANK.filter(q=>!q.retired&&q.grade===grade&&q.course===course&&eligibleExam(school,grade,course,q));expect(papers.length).toBeGreaterThan(0);
     for(const q of papers){expect(q.publisher).toBe(publisher);expect(q.examSources.every(s=>!!EXAM_SOURCES[s.id])).toBe(true);expect(questionById(q.id)).toEqual(q);}
     const sent=await call('command',{id:randomUUID(),revision:st.family.revision,command:{type:'start',player,course,practice:false,timing:'relaxed'}},c);expect(sent.status,JSON.stringify(sent.data)).toBe(200);st=sent.data;
-    expect(st.result).toBe('learn');expect(st.family.profiles[player].run).toBeNull();if(school==='dunhua'&&grade===4&&course==='math')expect(st.learningLessons[player].example?.id).toBe('ny4-fraction-kind-0');else expect(st.learningLessons[player].example).toBeUndefined();expect(st.questions[player]).toBeUndefined();expect(ledger(st.family.profiles[player])).toEqual(ledger(p));
+    expect(st.result).toBe('learn');expect(st.family.profiles[player].run).toBeNull();
+    if(school==='dunhua'&&grade===4&&course==='math')expect(st.learningLessons[player].example?.id).toBe('ny4-fraction-kind-0');
+    else if(grade===1&&course==='medials')expect(st.learningLessons[player].example?.id).toBe('g1-character-context-example');
+    else expect(st.learningLessons[player].example).toBeUndefined();
+    expect(st.questions[player]).toBeUndefined();expect(ledger(st.family.profiles[player])).toEqual(ledger(p));
     expect(st.family.profiles[player].learning.mastered).toEqual(p.learning.mastered);
     const end=await call('command',{id:randomUUID(),revision:st.family.revision,command:{type:'review-finish',player,sessionId:st.family.profiles[player].learning.study.session.id}},c);expect(end.status).toBe(200);st=end.data;
     const battle=await call('command',{id:randomUUID(),revision:st.family.revision,command:{type:'battle-start',player,course,used:[]}},c);expect(battle.status).toBe(400);
@@ -55,7 +59,7 @@ suite('authenticated school routing and adaptive readiness',()=>{
    await send({type:'ready-question',runId:run.id,index:0});const q=st.questions[player];expect(q.grade).toBe(grade);expect(q.course).toBe('math');expect(q.answer).toBeUndefined();expect(q.explanation).toBeUndefined();
    expect(challengeEligible((await raw(c)).profiles[player].learning,questionById(q.id),grade,'math')).toBe(true);if(q.examSources?.length)expect(eligibleExam(school,grade,'math',questionById(q.id))).toBe(true);
    const body={id:randomUUID(),revision:st.family.revision,command:{type:'answer',player,runId:run.id,index:0,choice:questionById(q.id).answer}};
-   const first=await call('command',body,c),replay=await call('command',body,c);expect(first.status).toBe(200);expect(replay.status).toBe(200);expect(replay.data.family).toEqual(first.data.family);expect(first.data.family.profiles[player].coins).toBe(before.coins+10);
+   const first=await call('command',body,c),replay=await call('command',body,c);expect(first.status,JSON.stringify(first.data)).toBe(200);expect(replay.status,JSON.stringify(replay.data)).toBe(200);expect(replay.data.family).toEqual(first.data.family);expect(first.data.family.profiles[player].coins).toBe(before.coins+10);
    const other=await call('login',{username,password:'0742'});expect(other.status).toBe(200);expect(other.data.family).toEqual(first.data.family);
   });
  }

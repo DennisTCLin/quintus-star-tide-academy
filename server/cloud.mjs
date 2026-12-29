@@ -28,7 +28,7 @@ import { backfillPresenceHistory, hasAdventureHistory, recordPlayerSeen } from "
 import { readPlayerCollections } from "./player-collections.mjs";
 import { ensurePlayerFriendships, connectedPlayerFriends } from "./player-friends.mjs";
 import {
-  TOPIC_BY_ID, enableAdaptive, challengeEligible, adaptiveSummary, updateLearningProgress, progressiveQuestionReady, observeAdaptive, LearningPreparationNeeded, startLearning, learningScope, learningLesson, publicLearningLesson, adaptRun, adaptCapture, reportIslandScope,
+  TOPIC_BY_ID, enableAdaptive, challengeEligible, captureEligible, adaptiveSummary, updateLearningProgress, progressiveQuestionReady, observeAdaptive, LearningPreparationNeeded, startLearning, learningScope, learningLesson, publicLearningLesson, adaptRun, adaptCapture, reportIslandScope,
   ACTIVITIES,
   startIsland, answerIsland, finishIsland, quitIsland, helpIsland, publicIslandRun,
   territoryTransition,
@@ -112,9 +112,13 @@ function publicState(row, user, csrf) {
       if(capture?.version===3&&capture.trial) {
         if(capture.trial.deferred){if(capture.outcome==='pending')captureBlocks[captureRun.id]=true;continue;}
         const index=captureIndex(capture), source=questionById(capture.trial.questions[index]);
+        if(capture.outcome==='pending'&&!captureEligible(p.learning,source,player.grade,capture.trial.course)){
+          captureBlocks[captureRun.id]=true;
+          capture.trial.questions=capture.trial.questions.map(()=>'');
+          continue;
+        }
         const {answer,explanation,target,...question}=source;
-        if(capture.outcome==='pending'&&!challengeEligible(p.learning,source,player.grade))captureBlocks[captureRun.id]=true;
-        else captureQuestions[captureRun.id]={...question,...(capture.outcome==='pending'?{}:{answer,explanation,target})};
+        captureQuestions[captureRun.id]={...question,...(capture.outcome==='pending'?{}:{answer,explanation,target})};
         capture.trial.questions=capture.trial.questions.map((id,i)=>i===index?id:'');
       }
     }

@@ -138,7 +138,7 @@ export async function createAdminService({pool, production, limit, readBody, sen
       if(req.method==='POST'){
         const body=await readBody(req);fields(body,['topic','state']);
         const topic=TOPIC_BY_ID[body.topic];
-        need(topic?.guided&&['taught','not-yet'].includes(body.state),'找不到可設定的學校進度');
+        need(topic&&['taught','not-yet'].includes(body.state),'找不到可設定的學校進度');
         const db=await pool.connect();
         try {
           await db.query('BEGIN');
