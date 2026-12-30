@@ -59,10 +59,9 @@ suite('school-guided practice in the authenticated game',()=>{
     child.data=(await request('/api/state',undefined,child)).data;
 
     const session=await play({type:'review-start',mode:'learn',course:'math'});
-    expect(session.phase).toBe('lesson');
-    expect(child.data.studyQuestions[player]).toBeUndefined();
-    expect(child.data.learningLessons[player].example.id).toBe('ny4-fraction-kind-0');
-    await play({type:'learning-lesson',sessionId:session.id,index:0,done:true});
+    expect(session).toMatchObject({phase:'answer',assisted:false});
+    expect(child.data.learningLessons[player].example).toBeUndefined();
+    expect(child.data.studyQuestions[player].explanation).toBeUndefined();
     for(let i=0;i<2;i++){
       const visible=child.data.studyQuestions[player];
       expect(visible.answer).toBeUndefined();
@@ -79,7 +78,10 @@ suite('school-guided practice in the authenticated game',()=>{
     const profile=after.family.profiles[player];
     expect(profile.learning.study.session).toMatchObject({id:session.id,answers:[true,true]});
     expect(profile.learning.study.session.questions[2]).not.toBe('g4m-tcool-20003314-i1');
-    expect(after.studyQuestions[player]?.id).not.toBe('g4m-tcool-20003314-i1');
+    expect(profile.learning.study.session).toMatchObject({phase:'answer',assisted:false});
+    expect(after.learningLessons[player].example).toBeUndefined();
+    expect(after.studyQuestions[player].id).not.toBe('g4m-tcool-20003314-i1');
+    expect(after.studyQuestions[player].answer).toBeUndefined();
     expect(ledger(profile)).toEqual(prior);
   });
   it('resumes the graded Jianan lesson from a second signed-in device',async()=>{
@@ -101,8 +103,8 @@ suite('school-guided practice in the authenticated game',()=>{
     student.data=(await request('/api/state',undefined,student)).data;
     await command(student,{type:'review-start',mode:'learn',course:'chinese'});
     const id=student.data.family.profiles[learner].learning.study.session.id;
-    expect(student.data.learningLessons[learner]).toMatchObject({stage:'foundation',example:{id:'kh6-maxims-0'}});
-    await command(student,{type:'learning-lesson',sessionId:id,index:0,done:true});
+    expect(student.data.learningLessons[learner].stage).toBe('foundation');
+    expect(student.data.learningLessons[learner].example).toBeUndefined();
     const foundation=student.data.studyQuestions[learner];
     expect(foundation.answer).toBeUndefined();
     await command(student,{type:'review-answer',sessionId:id,index:0,choice:questionById(foundation.id).answer});

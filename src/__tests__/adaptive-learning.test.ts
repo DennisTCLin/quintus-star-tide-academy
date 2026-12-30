@@ -54,9 +54,12 @@ describe('teach then practise without spending progress or rewards',()=>{
   learningLesson(p.learning,r.id,0,day,true);const q=questionById(r.questions[0])!;answerStudy(p.learning,4,r.id,0,q.answer,day);expect(challengeEligible(p.learning,q,4)).toBe(false);
   expect(balances(p)).toBe(before);expect(()=>validateFamily(f)).not.toThrow();
  });
- it('wrong independent answer leads to teaching before the next different question; hints never certify',()=>{
+ it('a miss leads to a new question with optional help; hints never certify',()=>{
   const s=state();reportSchoolExposure(s,4,topic.id,'taught',day);startLearning(s,4,day,'learn','math');const r=s.study!.session!,q=questionById(r.questions[0])!;
-  answerStudy(s,4,r.id,0,(q.answer+1)%q.options.length,day);nextStudy(s,r.id,0);expect(r.phase).toBe('lesson');expect(r.questions[1]).not.toBe(q.id);expect(s.adaptive!.examples[r.example!]).toBe(day);
+  answerStudy(s,4,r.id,0,(q.answer+1)%q.options.length,day);nextStudy(s,r.id,0);
+  expect(r).toMatchObject({phase:'answer',assisted:false});
+  expect(s.adaptive!.examples).toEqual({});
+  learningLesson(s,r.id,1,day);expect(r.phase).toBe('lesson');expect(r.questions[1]).not.toBe(q.id);expect(s.adaptive!.examples[r.example!]).toBe(day);
   const exposed=questionById(r.example!)!;pauseStudy(s,r.id,true,day);observeAdaptive(s,exposed,true,false,day);expect(challengeEligible(s,exposed,4)).toBe(false);startLearning(s,4,day,'replacement','math');s.study!.session=r;
   learningLesson(s,r.id,1,day,true);expect(r.phase).toBe('answer');expect(()=>validateLearning(s,4)).not.toThrow();
  });

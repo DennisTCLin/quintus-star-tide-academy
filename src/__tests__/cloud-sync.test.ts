@@ -25,6 +25,27 @@ describe('game action during passive synchronization',()=>{
   read.resolve(response(state(9)));await refreshing;await flush();expect(posts()).toHaveLength(1);expect(JSON.parse(posts()[0][1].body)).toMatchObject({revision:9,command:{type:'answer',index:0}});
   write.resolve(response({...state(10),result:true}));await expect(sent).resolves.toBe(true);
  });
+ it.each(['review-answer','review-hint','learning-lesson'])('blocks a pending %s when a poll replaces the question at the same index',async type=>{
+  const item=(id:string)=>({...state(1),studyQuestions:{quintus:{id}}} as CloudState);
+  fetcher.mockResolvedValueOnce(response(item('before')));
+  const app=await init(),read=deferred();
+  const command={type,sessionId:'study',player:'quintus',index:0};
+  fetcher.mockReturnValueOnce(read.promise);
+  const refreshing=app.refresh(),sent=app.mutate(command).catch(e=>e);
+  read.resolve(response(item('replacement')));await refreshing;
+  expect(await sent).toBeInstanceOf(Error);
+  await expect(app.mutate(command)).rejects.toThrow('挑戰已更新');
+  expect(posts()).toHaveLength(0);
+  fetcher.mockResolvedValueOnce(response({...state(2),result:true}));
+  await expect(render().mutate(command)).resolves.toBe(true);
+  expect(posts()).toHaveLength(1);
+ });
+ it('does not reuse a study tap across a changed revision even if the item is unchanged',async()=>{
+  const app=await init();
+  app.receive(state(2));
+  await expect(app.mutate({type:'review-answer',sessionId:'study',player:'quintus',index:0,choice:2})).rejects.toThrow('挑戰已更新');
+  expect(posts()).toHaveLength(0);
+ });
  it.each(['capture-skip','capture-answer'])('does not send a stale %s after another device advances',async type=>{
   const app=await init(),read=deferred();
   fetcher.mockReturnValueOnce(read.promise);

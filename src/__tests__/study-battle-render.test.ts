@@ -23,7 +23,8 @@ describe('the learning route always includes its companion stage', () => {
     it(`keeps both characters in ${name}, without inventing combat stats or replaying an answer`, () => {
       let commands = 0;
       const html = renderToStaticMarkup(createElement(StudyReview, {
-        session, question: loading ? undefined : question, grade: 2, busy: false, online: true,
+        session, lesson: session?.mode === 'learn' && !loading ? { topic: '2:math:add-1', title: '加法', lesson: '', challengeReady: false, exposure: 'unknown' } : undefined,
+        question: loading ? undefined : question, grade: 2, busy: false, online: true,
         companion: 'tideglow', reduced: true,
         onCommand: async () => { commands++; }, onStart() {}, onHome() {}, onCourse() {}, onChallenge() {}, onError() {},
       }));
@@ -32,6 +33,12 @@ describe('the learning route always includes its companion stage', () => {
       expect(html).toContain('data-action="idle"');
       expect(html).not.toContain('role="meter"');
       expect(html).not.toContain('<video');
+      expect(html).not.toContain('練一練');
+      if (name === 'probe' || name === 'practice') {
+        expect(html).toContain('answer-grid');
+        expect(html).not.toContain('換我試試');
+        expect(html).toContain(name === 'probe' ? '教我' : '再看一次');
+      }
       expect(commands).toBe(0);
     });
   }

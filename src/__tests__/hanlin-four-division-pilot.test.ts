@@ -9,7 +9,7 @@ import { questionById } from '../learning';
 const day = '2026-12-29';
 const topic = HANLIN_FOUR_DIVISION_TOPIC.id;
 
-it('teaches before practice and serves only the current textbook’s reviewed exam questions', () => {
+it('offers help on request and serves only the current textbook’s reviewed exam questions', () => {
   const profile = newFamily().profiles.quintus, s = profile.learning;
   s.school = 'nantun';
   const [exam, context] = HANLIN_FOUR_DIVISION_EXAMS;
@@ -19,10 +19,12 @@ it('teaches before practice and serves only the current textbook’s reviewed ex
   reportSchoolExposure(s,4,topic,'taught',day);
   startLearning(s,4,day,'pilot','math',topic);
   const r = s.study!.session!;
-  expect(r.phase).toBe('lesson');
-  expect(r.example).toBe(HANLIN_FOUR_DIVISION_PRACTICE[0].id);
+  expect(r).toMatchObject({phase:'answer',assisted:false});
+  const withHelp=structuredClone(s);
+  learningLesson(withHelp,r.id,0,day);
+  expect(withHelp.study!.session).toMatchObject({phase:'lesson',example:HANLIN_FOUR_DIVISION_PRACTICE[0].id});
   expect(r.questions).not.toContain(exam.id);
-  learningLesson(s,r.id,0,day,true);
+  expect(s.adaptive!.examples).toEqual({});
   answerStudy(s,4,r.id,0,questionById(r.questions[0])!.answer,day);
   expect(progressiveQuestionReady(s,exam)).toBe(false);
   const application = HANLIN_FOUR_DIVISION_PRACTICE[4];

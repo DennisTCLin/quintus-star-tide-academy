@@ -233,6 +233,16 @@ export function useCloud(initial:CloudState|null=null) {
     if (!onlineNow.current || unresolved.current) throw Error("請先確認同步，再繼續遊戲");
     const active = current.current;
     if (!active) throw Error("請先登入");
+    // A school correction can replace the item without changing its session
+    // or index. Never submit a tap from the old view with a newer revision.
+    if (command.type === "review-answer" || command.type === "review-hint" || command.type === "learning-lesson") {
+      const player = command.player as PlayerId;
+      if (!state || state.csrf !== active.csrf || state.username !== active.username
+        || state.family.revision !== active.family.revision
+        || state.studyQuestions?.[player]?.id !== active.studyQuestions?.[player]?.id
+        || state.learningLessons?.[player]?.example?.id !== active.learningLessons?.[player]?.example?.id)
+        throw Error("挑戰已更新，請再試一次");
+    }
     // Skipping is irreversible, and a replaced question may reuse the same index.
     // Never apply a tap from the rendered trial to a newer one after a poll.
     if (command.type === "capture-skip" || command.type === "capture-answer") {

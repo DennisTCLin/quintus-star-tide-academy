@@ -28,7 +28,7 @@ it('keeps the school-specific lessons out of unknown schedules and legacy questi
   }
 });
 
-it('resumes the same team and rewards, then graduates from a worked example to application and next-day review',()=>{
+it('resumes the same team and rewards, then graduates from a direct attempt to application and next-day review',()=>{
   const family=newFamily(), profile=family.profiles.alston, state=profile.learning;
   state.school='jianan';
   profile.coins=71; profile.tickets=4; profile.starTickets=2;
@@ -36,11 +36,15 @@ it('resumes the same team and rewards, then graduates from a worked example to a
   reportSchoolExposure(state,6,topic,'taught',today);
   startStudy(state,6,today,'maxims','learn','chinese');
   const round=state.study!.session!;
-  const lesson=publicLearningLesson(state)!;
+  expect(round).toMatchObject({phase:'answer',assisted:false});
+  expect(publicLearningLesson(state)?.example).toBeUndefined();
+  const withHelp=structuredClone(state);
+  learningLesson(withHelp,round.id,0,today);
+  const lesson=publicLearningLesson(withHelp)!;
   expect(lesson).toMatchObject({stage:'foundation',example:{id:'kh6-maxims-0'}});
   expect(round.questions).not.toContain(lesson.example?.id);
   expect(challengeCandidates(state,6,'chinese').map(q=>q.id).some(isNew)).toBe(false);
-  learningLesson(state,round.id,0,today,true);
+  expect(round.phase).toBe('answer');
   const foundation=questionById(round.questions[0])!;
   answerStudy(state,6,round.id,0,foundation.answer,today);
   nextStudy(state,round.id,0,today);
@@ -74,7 +78,7 @@ it('ends an exhausted repair round and resumes with the same skill at the founda
   startStudy(state,6,today,'two-misses','learn',course);
   const round=state.study!.session!;
   for(let index=0;index<4;index++){
-    if(round.phase==='lesson')learningLesson(state,round.id,index,today,true);
+    expect(round.phase).toBe('answer');
     const question=questionById(round.questions[index])!;
     const choice=index%2===0?question.answer:(question.answer+1)%question.options.length;
     answerStudy(state,6,round.id,index,choice,today);
@@ -83,7 +87,7 @@ it('ends an exhausted repair round and resumes with the same skill at the founda
   expect(round).toMatchObject({topic,status:'complete',answers:[true,false,true,false]});
   expect(round.questions).toHaveLength(4);
   startStudy(state,6,today,'repair','learn',course);
-  expect(state.study!.session).toMatchObject({topic,phase:'lesson'});
+  expect(state.study!.session).toMatchObject({topic,phase:'answer',assisted:false});
   expect(publicLearningLesson(state)?.stage).toBe('foundation');
 });
 
@@ -92,7 +96,7 @@ it('removes the blocked unanswered suffix even when an answer is still on screen
   reportSchoolExposure(state,6,topic,'taught',today);
   startStudy(state,6,today,'school-correction','learn','chinese');
   const round=state.study!.session!;
-  learningLesson(state,round.id,0,today,true);
+  expect(round.phase).toBe('answer');
   const first=questionById(round.questions[0])!;
   answerStudy(state,6,round.id,0,first.answer,today);
   expect(round.questions.slice(1).some(isNew)).toBe(true);
@@ -110,11 +114,11 @@ it('keeps learning after a repaired foundation even if other topics can supply s
   }
   startStudy(state,6,today,'foundation-repair','learn','chinese');
   const round=state.study!.session!;
-  learningLesson(state,round.id,0,today,true);
+  expect(round.phase).toBe('answer');
   const first=questionById(round.questions[0])!;
   answerStudy(state,6,round.id,0,(first.answer+1)%first.options.length,today);
   nextStudy(state,round.id,0,today);
-  learningLesson(state,round.id,1,today,true);
+  expect(round.phase).toBe('answer');
   const repair=questionById(round.questions[1])!;
   answerStudy(state,6,round.id,1,repair.answer,today);
   expect(round.status).toBe('active');
@@ -129,7 +133,7 @@ it('offers another skill if all foundation items are waiting out the retry inter
   startStudy(state,6,today,'missed-foundations','learn','chinese');
   const round=state.study!.session!;
   for(let index=0;index<2;index++){
-    learningLesson(state,round.id,index,today,true);
+    expect(round.phase).toBe('answer');
     const question=questionById(round.questions[index])!;
     answerStudy(state,6,round.id,index,(question.answer+1)%question.options.length,today);
     if(round.status!=='complete')nextStudy(state,round.id,index,today);

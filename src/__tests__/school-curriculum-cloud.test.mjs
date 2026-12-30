@@ -26,7 +26,7 @@ suite('authenticated school routing and adaptive readiness',()=>{
  },30000);
  afterAll(async()=>{await new Promise(r=>server.close(r));await api.close();});
  for(const [username,player,grade,school,courses] of EXPECTED_CHILD_CURRICULA){
-  it(`${username}: keeps school, source metadata and ledgers while unfamiliar subjects open teaching`,async()=>{
+  it(`${username}: keeps school, source metadata and ledgers while unfamiliar subjects open directly on a question`,async()=>{
    const c=clients[username],original=newFamily(),p=original.profiles[player];p.coins=735;p.tickets=5;
    const originalPaper=LEARNING_BANK.find(q=>q.grade===grade&&!q.retired&&eligibleExam(school,grade,q.course,q));expect(originalPaper).toBeDefined();markMastered(p.learning,originalPaper.id);
    await api.pool.query('UPDATE game_states SET family=$2 WHERE account_id=$1',[c.accountId,original]);let st=(await call('state',undefined,c)).data;
@@ -37,9 +37,11 @@ suite('authenticated school routing and adaptive readiness',()=>{
     for(const q of papers){expect(q.publisher).toBe(publisher);expect(q.examSources.every(s=>!!EXAM_SOURCES[s.id])).toBe(true);expect(questionById(q.id)).toEqual(q);}
     const sent=await call('command',{id:randomUUID(),revision:st.family.revision,command:{type:'start',player,course,practice:false,timing:'relaxed'}},c);expect(sent.status,JSON.stringify(sent.data)).toBe(200);st=sent.data;
     expect(st.result).toBe('learn');expect(st.family.profiles[player].run).toBeNull();
-    if(school==='dunhua'&&grade===4&&course==='math')expect(st.learningLessons[player].example?.id).toBe('ny4-fraction-kind-0');
-    else if(grade===1&&course==='medials')expect(st.learningLessons[player].example?.id).toBe('g1-character-context-example');
-    else expect(st.learningLessons[player].example).toBeUndefined();
+    expect(st.family.profiles[player].learning.study.session).toMatchObject({phase:'answer',assisted:false});
+    expect(st.learningLessons[player].example).toBeUndefined();
+    expect(st.studyQuestions[player].course).toBe(course);
+    expect(st.studyQuestions[player].answer).toBeUndefined();
+    expect(st.studyQuestions[player].explanation).toBeUndefined();
     expect(st.questions[player]).toBeUndefined();expect(ledger(st.family.profiles[player])).toEqual(ledger(p));
     expect(st.family.profiles[player].learning.mastered).toEqual(p.learning.mastered);
     const end=await call('command',{id:randomUUID(),revision:st.family.revision,command:{type:'review-finish',player,sessionId:st.family.profiles[player].learning.study.session.id}},c);expect(end.status).toBe(200);st=end.data;
@@ -86,15 +88,22 @@ suite('authenticated school routing and adaptive readiness',()=>{
   }
   await send({type:'review-start',mode:'learn',course:'medials'});
   expect(st.learningLessons[player]).toMatchObject({topic,lessonBased:true});
+  const first=st.studyQuestions[player];
+  expect(first.id).toBe('kx1b1-l1-foundation-1');
+  expect(first.answer).toBeUndefined();
+  expect(st.learningLessons[player].example).toBeUndefined();
+  await send({type:'learning-lesson',sessionId:st.family.profiles[player].learning.study.session.id,index:0,done:false});
   expect(st.learningLessons[player].example.id).toBe('kx1b1-l1-example');
   expect(st.studyQuestions[player]).toBeUndefined();
   await send({type:'learning-lesson',sessionId:st.family.profiles[player].learning.study.session.id,index:0,done:true});
   const q=st.studyQuestions[player];
-  expect(q.id).toBe('kx1b1-l1-foundation-1');
+  expect(q).toEqual(first);
+  expect(st.family.profiles[player].learning.study.session.assisted).toBe(true);
   expect(q.answer).toBeUndefined();
   const other=await call('login',{username:'jasper',password:'0742'});
   expect(other.status).toBe(200);
   expect(other.data.studyQuestions[player]).toEqual(q);
+  expect(other.data.family.profiles[player].learning.study.session.assisted).toBe(true);
   expect(ledger(other.data.family.profiles[player])).toEqual(ledger(p));
  });
  it('rejects school/grade spoofing and unavailable younger courses without changing any save',async()=>{const c=clients.jimmy,before=await raw(c),st=(await call('state',undefined,c)).data;for(const extra of [{course:'science'},{course:'social'},{course:'math',school:'dongmen'},{course:'math',grade:5}]){const r=await call('command',{id:randomUUID(),revision:st.family.revision,command:{type:'start',player:'feifei',practice:false,...extra}},c);expect(r.status).toBe(400);}expect(await raw(c)).toEqual(before);});
