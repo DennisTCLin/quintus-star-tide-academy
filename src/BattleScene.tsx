@@ -149,9 +149,9 @@ export default function BattleScene({ battle, playback, reduced, names }: { batt
         const n = (event?.kind === "heal" || (event?.kind === "swap" && event.amount > 0)) ? `+${event.amount}` : hostile ? `−${event?.amount}` : event?.kind === "guard" ? "守護" : event?.kind === "swap" ? "登場" : "強化";
         return <div key={side} className={`duel-combatant side-${side} ${acting ? "duel-casting" : ""} ${isHit ? "duel-hit" : ""} ${isHit && event.knockout ? "duel-knockout" : ""} ${winner && battle.winner === side ? "duel-victor" : ""}`}>
           <div className="duel-summon-circle" aria-hidden="true" />
-          <div className="duel-body"><div className="duel-facing">
+          <div className="duel-body">
             <Sprite key={f.pet} pet={f.pet} attacking={!!acting && !!hostile} hit={!!isHit} nonce={playback?.nonce ?? 0} reduced={cosmeticReduced} />
-          </div></div>
+          </div>
           {(f.guard || f.buff?.skill === "shield" || (reaction && event.shielded)) && <span className="duel-shield" aria-hidden="true"><svg viewBox="0 0 100 120"><path d="M50 5L91 25V61Q91 91 50 115Q9 91 9 61V25Z" /><path d="M50 23L75 35V61Q75 80 50 96Q25 80 25 61V35Z" /></svg></span>}
           {reaction && <div key={playback?.nonce} className={`duel-reaction reaction-${event.kind}`} aria-hidden="true"><span className="duel-impact-ring" /><b className="duel-damage">{n}</b>{event.shielded && hostile && <small className="duel-blocked">護盾減傷</small>}{Array.from({ length: 8 }, (_, i) => <i key={i} className="duel-mote" style={{ "--i": i } as CSSProperties} />)}</div>}
           {acting && event && !landed && <span className="duel-charge" aria-hidden="true" />}

@@ -33,8 +33,17 @@
 .duel-combatant.side-0 { left:5%; }
 .duel-combatant.side-1 { right:5%; --direction:-1; }
 .duel-summon-circle { position:absolute; bottom:0; left:0; width:100%; height:16%; border:2px solid #b0f4f466; border-radius:50%; background:radial-gradient(ellipse,#8bffff25,transparent 70%); box-shadow:0 0 20px #69e8f833,inset 0 0 18px #b3fdff33; }
-.duel-body,.duel-facing { position:absolute; inset:0; transform-origin:50% 85%; }
-.side-1 .duel-facing { transform:scaleX(-1); }
+.duel-body { position:absolute; inset:0; transform-origin:50% 85%; }
+/* Mirror once on the stable sizing layer, never on animated bodies or effects. */
+.duel-combatant.side-0 .creature-stage-size[data-art-facing="left"],
+.duel-combatant.side-1 .creature-stage-size[data-art-facing="right"] {
+  transform:translateX(-50%) scaleX(-1);
+}
+/* Keep the video retry control readable when the creature is mirrored. */
+.duel-combatant.side-0 [data-art-facing="left"] .monster-motion-retry,
+.duel-combatant.side-1 [data-art-facing="right"] .monster-motion-retry {
+  transform:scaleX(-1);
+}
 .duel-art { width:100%; height:100%; display:grid; place-items:center; position:relative; }
 .duel-art img { width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 12px 7px #00152777); }
 .duel-art-fallback { color:#a4eaf2; font-size:90px; }

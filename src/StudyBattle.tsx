@@ -68,7 +68,7 @@ export default function StudyBattle({ session, companion, opponent, reduced, mot
       {motion?.clip && !quiet && <BattleCinematic key={motion.key} clip={motion.clip} startedAt={motion.startedAt} phase={motion.phase} />}
       <div className={`duel-combatant side-0 ${motion && !guarding ? 'duel-casting' : ''}`}>
         <div className="duel-summon-circle" aria-hidden="true" />
-        <div className="duel-body"><div className="duel-facing"><Sprite pet={companion} attacking={!!motion && !guarding} reduced={quiet} nonce={session?.index ?? 0} /></div></div>
+        <div className="duel-body"><Sprite pet={companion} attacking={!!motion && !guarding} reduced={quiet} nonce={session?.index ?? 0} /></div>
         {guarding && <span className="duel-shield" aria-label="護盾保護，不扣血"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 5L91 25V61Q91 91 50 115Q9 91 9 61V25Z" /><path d="M50 23L75 35V61Q75 80 50 96Q25 80 25 61V35Z" /></svg></span>}
       </div>
       <div className={`duel-combatant side-1 ${guarding ? 'duel-casting' : ''} ${landing && !guarding ? 'duel-hit' : ''}`}>
