@@ -39,9 +39,18 @@ export default function BattleAdvance({ grade, reduced, busy, online, correct, o
     timer.current = setTimeout(() => { void advanceRef.current(); }, failures ? 1800 : reduced ? 450 : Math.max(1300, animationMs + 200));
     return clearTimer;
   }, [paused, sending, failures, busy, online, visible, reduced, animationMs]);
+  const manualRetry = failures >= 2;
+  const message = !online ? '已離線，等連線恢復'
+    : sending ? '正在換題…'
+    : manualRetry ? '換題失敗，請重試'
+    : paused ? '已暫停自動換題'
+    : failures ? '換題失敗，將自動重試'
+    : correct ? '答對了！夥伴出招！' : '戰後一起練習這題。';
   return annotateTree(<div className="quiz-next-dock" aria-label="自動換題">
-    <p role="status">{correct ? '答對了！夥伴出招！' : '這題先記下來，戰後一起練習。'}<small>{!online ? '連線恢復後再繼續' : sending ? '正在換題…' : failures ? '尚未換題，請按下一題重試' : paused ? '自動換題已暫停，按下一題繼續' : '即將自動換題，也可以直接按下一題'}</small></p>
-    <button type="button" className="quiz-next-primary" disabled={busy || sending || !online} onClick={() => { void advance(); }}>{sending ? '正在換題…' : '下一題 ➜'}</button>
-    <button type="button" className="quiz-next-pause" disabled={sending} aria-pressed={paused} onClick={() => { clearTimer(); setPaused(v => !v); }}>{paused ? '恢復自動換題' : '暫停自動換題'}</button>
+    <p role="status" aria-atomic="true">{message}</p>
+    <button type="button" className="quiz-next-primary" disabled={busy || sending || !online} onClick={() => { void advance(); }}>
+      {sending ? '換題中…' : manualRetry ? '重試下一題' : '下一題 ➜'}
+    </button>
+    {!manualRetry && <button type="button" className="quiz-next-pause" disabled={sending} aria-pressed={paused} onClick={() => { clearTimer(); setPaused(v => !v); }}>{paused ? '恢復自動換題' : '暫停自動換題'}</button>}
   </div>, grade);
 }
