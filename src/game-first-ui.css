@@ -135,8 +135,9 @@ body .family-app.game-first-ui > .family-nav { grid-template-columns:repeat(5,mi
  .family-app.game-first-ui .family-hero--media .hero-route-tabs button { min-width:0; }
 }
 
-/* On home, give the animated companion its own row instead of covering film controls. */
-.family-app.game-first-ui.home-page .tide-companion { width:100%;height:auto;margin:12px 0;--tide-base-size:64px; }
-.family-app.game-first-ui.home-page .tide-launcher { position:static;width:100%; }
-.family-app.game-first-ui.home-page .tide-launch { width:100%;max-width:none;padding:8px 16px;border:1px solid #57717a;border-radius:18px;background:#0c2935; }
-.family-app.game-first-ui.home-page .tide-launch > span { border:0;background:transparent;font-size:16px; }
+/* Keep the companion clear of film controls, review answers and rewards. */
+.family-app.game-first-ui.quiz-result-ready .tide-companion { order:1; }
+.family-app.game-first-ui:is(.home-page, .quiz-result-ready) .tide-companion { width:100%;height:auto;margin:12px 0;--tide-base-size:64px; }
+.family-app.game-first-ui:is(.home-page, .quiz-result-ready) .tide-launcher { position:static;width:100%; }
+.family-app.game-first-ui:is(.home-page, .quiz-result-ready) .tide-launch { width:100%;max-width:none;padding:8px 16px;border:1px solid #57717a;border-radius:18px;background:#0c2935; }
+.family-app.game-first-ui:is(.home-page, .quiz-result-ready) .tide-launch > span { border:0;background:transparent;font-size:16px; }

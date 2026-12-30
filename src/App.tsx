@@ -77,7 +77,7 @@ import { SKILL_NAMES } from "./learning-catalog";
 import { useContext, useEffect, useRef, useState, lazy, Suspense, type ReactNode } from "react";
 import { recoverablePage } from "./RecoverablePage";
 import AccountGate, { LegacyTransfer, RecoverySettings } from "./AccountGate";
-import { useCloud, type PublicQuestion } from "./cloud";
+import { CloudError, useCloud, type PublicQuestion } from "./cloud";
 import RewardChoice from "./RewardChoice";
 import { rewardMessage, type RewardState } from "./reward-display";
 import HeroVideoCarousel from "./HeroVideoCarousel";
@@ -488,7 +488,10 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
       return result as T;
     } catch (e) {
       const message = (e as Error).message;
-      if (command.type === 'start' && /^這個科目(?:的題目已全部答對|還有)/.test(message)) {
+      // The in-battle sync bar owns transient failures and disappears on recovery.
+      if (quizFocused && e instanceof CloudError && (e.status === 0 || e.status >= 500)) {
+        setNotice("");
+      } else if (command.type === 'start' && /^這個科目(?:的題目已全部答對|還有)/.test(message)) {
         setReviewOffer(command.course as Course);
         setCoursePicker(false);
         setNotice('這個範圍的新題已不足一組，可以接著複習學過的題目。');
@@ -896,12 +899,12 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
       role="status"
     >
       <span>
-        {cloud.state.username} · {cloud.status}
+        {!quizFocused && <>{cloud.state.username} · </>}{cloud.status}
       </span>
       {!cloud.online && (
         <button onClick={() => void cloud.refresh()}>確認同步</button>
       )}
-      <button
+      {!quizFocused && <button
         aria-label="登出"
         disabled={!cloud.online || busy}
         onClick={async () => {
@@ -917,7 +920,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
         }}
       >
         登出
-      </button>
+      </button>}
     </div>
   );
   const legacyTransfer = !cloud.state.playerId && (
@@ -1162,7 +1165,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
           {giftTarget!==null&&<Dialog title="贈送星幣" close={()=>setGiftTarget(null)}><CoinGifts key={`${cloud.state.username}:${id}:${cloud.state.csrf}`} player={id} account={cloud.state.username} csrf={cloud.state.csrf} initialFriend={giftTarget} onChanged={()=>void cloud.refresh()}/></Dialog>}
           <main id="family-main" className="family-main">
             {page!=="home"&&pendingCapture&&!focusedCapture&&<button className="capture-resume" disabled={busy||!cloud.online} onClick={e=>{e.currentTarget.focus({preventScroll:true});requestLearning();}}>繼續降服挑戰 · 三題全對就能加入</button>}
-            {notice && (
+            {notice && (!quizFocused || cloud.online) && (
               <div className="notice" role="alert">
                 <span className="notice-message">{notice}</span>
                 <button onClick={() => setNotice("")} aria-label="關閉通知">
@@ -1189,7 +1192,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
                   </div>
                 </section>
             )}
-            {companion}
+            {page !== "learn" && companion}
             {page === "home" && (
               <>
                 <StoryCinemaEntry onOpen={story=>{setCinemaStart(story);navigate("cinema");}} />
@@ -2400,6 +2403,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
                 </div>
               </>
             )}
+            {page === "learn" && companion}
           </main>
           <footer className="family-footer">
             <div className="family-footer-brand"><BrandLogo variant="footer" /><span>{player.name}</span></div>
