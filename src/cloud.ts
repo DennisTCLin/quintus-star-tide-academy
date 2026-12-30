@@ -233,6 +233,16 @@ export function useCloud(initial:CloudState|null=null) {
     if (!onlineNow.current || unresolved.current) throw Error("請先確認同步，再繼續遊戲");
     const active = current.current;
     if (!active) throw Error("請先登入");
+    // Skipping is irreversible, and a replaced question may reuse the same index.
+    // Never apply a tap from the rendered trial to a newer one after a poll.
+    if (command.type === "capture-skip" || command.type === "capture-answer") {
+      const runId = String(command.runId);
+      if (!state || state.csrf !== active.csrf || state.username !== active.username
+        || state.family.revision !== active.family.revision
+        || state.captureQuestions?.[runId]?.id !== active.captureQuestions?.[runId]?.id
+        || state.captureBlocks?.[runId] !== active.captureBlocks?.[runId])
+        throw Error("挑戰已更新，請再試一次");
+    }
     const body = {
       id: createClientId(),
       revision: active.family.revision,
