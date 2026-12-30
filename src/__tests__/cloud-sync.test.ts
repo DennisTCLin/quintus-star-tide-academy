@@ -25,6 +25,34 @@ describe('game action during passive synchronization',()=>{
   read.resolve(response(state(9)));await refreshing;await flush();expect(posts()).toHaveLength(1);expect(JSON.parse(posts()[0][1].body)).toMatchObject({revision:9,command:{type:'answer',index:0}});
   write.resolve(response({...state(10),result:true}));await expect(sent).resolves.toBe(true);
  });
+ it.each(['capture-skip','capture-answer'])('does not send a stale %s after another device advances',async type=>{
+  const app=await init(),read=deferred();
+  fetcher.mockReturnValueOnce(read.promise);
+  const refreshing=app.refresh(),command={type,runId:'voyage-1',source:'voyage',player:'quintus'};
+  const sent=app.mutate(command).catch(e=>e);
+  read.resolve(response(state(2)));await refreshing;
+  expect(await sent).toBeInstanceOf(Error);
+  expect(posts()).toHaveLength(0);
+  // The old handler can still run before React commits the updated view.
+  await expect(app.mutate(command)).rejects.toThrow('挑戰已更新');
+  expect(posts()).toHaveLength(0);
+  fetcher.mockResolvedValueOnce(response({...state(3),result:true}));
+  await expect(render().mutate(command)).resolves.toBe(true);
+  expect(JSON.parse(posts()[0][1].body)).toMatchObject({revision:2,command});
+ });
+ it('ignores a stale choice if the school scope changes without a new revision',async()=>{
+  const app=await init();
+  app.receive({...state(1),captureBlocks:{'voyage-1':true}});
+  await expect(app.mutate({type:'capture-answer',source:'voyage',runId:'voyage-1',index:0,choice:1})).rejects.toThrow('挑戰已更新');
+  expect(posts()).toHaveLength(0);
+ });
+ it('keeps a confirmed skip on the same revision during an ordinary poll',async()=>{
+  const app=await init(),read=deferred();
+  fetcher.mockReturnValueOnce(read.promise).mockResolvedValueOnce(response({...state(2),result:true}));
+  const refreshing=app.refresh(),sent=app.mutate({type:'capture-skip',runId:'voyage-1',source:'voyage'});
+  read.resolve(response(state(1)));await refreshing;
+  await expect(sent).resolves.toBe(true);expect(posts()).toHaveLength(1);
+ });
  it('allows only one of two waiting writes, and does not queue another active write',async()=>{
   const app=await init(),read=deferred(),write=deferred();fetcher.mockReturnValueOnce(read.promise).mockReturnValueOnce(write.promise);
   const refreshing=app.refresh(),first=app.mutate({type:'answer'}),second=app.mutate({type:'answer'}).catch(e=>e);

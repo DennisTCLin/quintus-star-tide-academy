@@ -11,7 +11,11 @@ export default function ConquestEnrollment({ onJoin, error, veteran, onBackup }:
   const [allianceId, setAlliance] = useState(''), [heroId, setHero] = useState('');
   const [step, setStep] = useState(1), [busy, setBusy] = useState(false), [notice, setNotice] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, [step]);
+  useEffect(() => {
+    // A smooth focus scroll must not continue onto the harbor after a quick return.
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }, [step]);
   const alliance = allianceById(allianceId), hero = heroById(heroId);
   const join = async () => {
     if (!alliance || !hero || busy || error) return;

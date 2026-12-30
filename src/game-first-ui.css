@@ -108,11 +108,13 @@ body .family-app.game-first-ui > .family-nav > button { display:flex;flex-direct
 
 /* Conquest is a primary destination, never gated behind More or harbor details. */
 body .family-app.game-first-ui > .family-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
-.family-app.game-first-ui .conquest-primary-entry { display:flex;align-items:center;gap:12px;width:calc(100% - 24px);max-width:1440px;box-sizing:border-box;margin:6px auto;padding:12px 16px;background:linear-gradient(110deg,#214f60,#103447);border:1px solid #d5bc78;border-radius:18px; }
+.family-app.game-first-ui .conquest-primary-entry { position:relative;display:flex;align-items:center;gap:12px;width:calc(100% - 24px);max-width:1440px;box-sizing:border-box;margin:6px auto;padding:12px 16px;background:linear-gradient(110deg,#214f60,#103447);border:1px solid #d5bc78;border-radius:18px; }
 .conquest-primary-entry img { width:64px;height:64px;object-fit:contain; }
 .conquest-primary-entry > div { flex:1;min-width:0; }
 .family-app .conquest-primary-entry h2 { margin:0;font-size:22px;color:#ffe5a5; }
-.conquest-primary-entry span { font-size:13px; }
+.conquest-primary-entry > div > span { font-size:13px; }
+/* Keep one native action and make the whole card a touch target. */
+.family-app .conquest-primary-entry button::after { content:"";position:absolute;inset:0;border-radius:18px; }
 .family-app .conquest-primary-entry button { min-height:48px;white-space:nowrap;padding:8px 12px;font-size:17px; }
 @media(max-width:600px) { .family-app.game-first-ui .conquest-primary-entry { padding:8px;gap:8px; }.conquest-primary-entry img { width:44px;height:44px; }.family-app .conquest-primary-entry h2 { font-size:19px; }.family-app .conquest-primary-entry button { font-size:15px; } }
 
@@ -133,8 +135,9 @@ body .family-app.game-first-ui > .family-nav { grid-template-columns:repeat(5,mi
  .family-app.game-first-ui .family-hero--media .hero-route-tabs button { min-width:0; }
 }
 
-/* On home, give the animated companion its own row instead of covering film controls. */
-.family-app.game-first-ui.home-page .tide-companion { width:100%;height:auto;margin:12px 0;--tide-base-size:64px; }
-.family-app.game-first-ui.home-page .tide-launcher { position:static;width:100%; }
-.family-app.game-first-ui.home-page .tide-launch { width:100%;max-width:none;padding:8px 16px;border:1px solid #57717a;border-radius:18px;background:#0c2935; }
-.family-app.game-first-ui.home-page .tide-launch > span { border:0;background:transparent;font-size:16px; }
+/* Keep the companion clear of film controls, review answers and rewards. */
+.family-app.game-first-ui.quiz-result-ready .tide-companion { order:1; }
+.family-app.game-first-ui:is(.home-page, .quiz-result-ready) .tide-companion { width:100%;height:auto;margin:12px 0;--tide-base-size:64px; }
+.family-app.game-first-ui:is(.home-page, .quiz-result-ready) .tide-launcher { position:static;width:100%; }
+.family-app.game-first-ui:is(.home-page, .quiz-result-ready) .tide-launch { width:100%;max-width:none;padding:8px 16px;border:1px solid #57717a;border-radius:18px;background:#0c2935; }
+.family-app.game-first-ui:is(.home-page, .quiz-result-ready) .tide-launch > span { border:0;background:transparent;font-size:16px; }

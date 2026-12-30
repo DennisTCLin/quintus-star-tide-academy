@@ -69,7 +69,13 @@ const record = (x: unknown): x is Record<string, unknown> =>
 const requireValue = (ok: unknown): void => {
   if (!ok) throw Error("學習紀錄格式不正確，未更動進度");
 };
-export const questionSkill = (q: LearningQuestion) => q.skill ?? q.course;
+// A reviewed paper can carry a display tag that is not a stored skill for
+// this grade. Use its course for both allocation and recording so older
+// clients can still read the saved progress. Keep validation strict.
+const poolSkillKeys = new Set(GENERATED_POOLS.map(p => p.grade + ":" + p.skill));
+export const questionSkill = (q: LearningQuestion) =>
+  q.skill && (poolSkillKeys.has(q.grade + ":" + q.skill) || storedCourses(q.grade).includes(q.skill as Course))
+    ? q.skill : q.course;
 const allSkills = new Set([
   ...GENERATED_POOLS.map((p) => p.skill),
   ...LEARNING_BANK.map(questionSkill),

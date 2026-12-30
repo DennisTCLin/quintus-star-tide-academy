@@ -27,6 +27,10 @@
 .family-app.quiz-focused > .cloud-status:not(.offline) { display:none; }
 .family-app.quiz-focused > .cloud-status.offline,
 .family-app.quiz-focused .family-main > .notice { position:fixed; top:8px; left:50%; transform:translateX(-50%); width:min(90%,600px); z-index:80; margin:0; }
+.family-app.quiz-focused > .cloud-status.offline {
+  top:calc(6px + env(safe-area-inset-top)); width:max-content; max-width:94%;
+  padding:4px 10px; gap:8px; border-radius:14px; font-size:15px;
+}
 .family-app.quiz-focused .family-main > .quiz-encounter {
   position:relative; top:auto; grid-column:1; grid-row:auto;
   display:grid; grid-template-rows:28px minmax(0,1fr);
@@ -107,7 +111,6 @@
 .family-app.quiz-focused .quiz-turn-actions > button { width:100%; min-height:44px; padding:6px 10px; }
 .family-app.quiz-focused .quiz-next-dock { position:static; transform:none; width:100%; margin:0; padding:4px 0 0; border:0; border-radius:0; box-shadow:none; background:transparent; gap:6px; flex-wrap:nowrap; }
 .family-app.quiz-focused .quiz-next-dock p { font-size:12px; flex:1; }
-.family-app.quiz-focused .quiz-next-dock p small { display:none; }
 .family-app.quiz-focused .quiz-next-dock button { flex:none; min-height:44px; min-width:0; padding:5px 8px; font-size:13px; box-shadow:none; }
 .family-app.quiz-focused .quiz-next-dock .quiz-next-primary { font-size:16px; }
 .family-app.quiz-focused.question-expanded .family-main { grid-template-rows:minmax(100px,18fr) minmax(0,82fr); }

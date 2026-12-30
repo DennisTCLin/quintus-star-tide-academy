@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { deferHeroMedia, nextHeroSlideIndex, readHeroVisit, saveHeroVisit, shouldPlayHeroVideo } from './hero-carousel'
+import { deferHeroMedia, nextHeroSlideIndex, pauseHeroVideo, pinBufferedHeroFrame, readHeroVisit, saveHeroVisit, shouldPlayHeroVideo } from './hero-carousel'
 
 type NetworkConnection = EventTarget & { saveData?: boolean }
 
@@ -153,8 +153,10 @@ function useMobileHeroMedia() {
   return mobile
 }
 
-function useDeferredMedia(enabled: boolean) {
-  const [mediaReady, setMediaReady] = useState(false)
+function useDeferredMedia(enabled: boolean, continuing: boolean) {
+  // Only a naturally completed, visible scene can hand off immediately. Keep
+  // cold loads and manual selection deferred, and never preload a future clip.
+  const [mediaReady, setMediaReady] = useState(() => enabled && continuing)
 
   useEffect(() => {
     // Admission is sticky for this source. Pausing must not discard its position.
@@ -165,24 +167,36 @@ function useDeferredMedia(enabled: boolean) {
   return mediaReady
 }
 
-function HeroVideoSource({ src, playAllowed, ready, onLoadedData, onEnded, onError, onBlocked }: {
-  src: string; playAllowed: boolean; ready: boolean;
+function HeroVideoSource({ src, playAllowed, inViewport, continuing, ready, onLoadedData, onEnded, onError, onBlocked }: {
+  src: string; playAllowed: boolean; inViewport: boolean; continuing: boolean; ready: boolean;
   onLoadedData: () => void; onEnded: () => void; onError: () => void; onBlocked: () => void;
 }) {
-  const admitted = useDeferredMedia(playAllowed)
+  const admitted = useDeferredMedia(playAllowed, continuing)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const leftViewport = useRef(false)
+  const clearPosition = useRef<() => void>()
+  useEffect(() => () => clearPosition.current?.(), [])
   const blockedRef = useRef(onBlocked)
   blockedRef.current = onBlocked
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    if (!playAllowed) { video.pause(); return }
+    if (!playAllowed) {
+      if (!inViewport) leftViewport.current = true
+      clearPosition.current?.()
+      clearPosition.current = pauseHeroVideo(video)
+      return
+    }
+    if (leftViewport.current) {
+      leftViewport.current = false
+      pinBufferedHeroFrame(video)
+    }
     let cancelled = false
     void video.play().catch((error: unknown) => {
       if (!cancelled && error instanceof DOMException && error.name === 'NotAllowedError') blockedRef.current()
     })
     return () => { cancelled = true; video.pause() }
-  }, [admitted, playAllowed])
+  }, [admitted, playAllowed, inViewport])
   if (!admitted) return null
   return <video ref={videoRef} className={ready ? 'ready' : ''} src={src}
     muted playsInline preload="metadata" tabIndex={-1}
@@ -192,7 +206,9 @@ function HeroVideoSource({ src, playAllowed, ready, onLoadedData, onEnded, onErr
 export default function HeroVideoCarousel({ reduceMotion, entrance = false, suspended = false }: { reduceMotion: boolean; entrance?: boolean; suspended?: boolean }) {
   // Reading is side-effect free: StrictMode may initialize twice, but only commits one visit.
   const [visit] = useState(() => readHeroVisit(HERO_VIDEO_SLIDES.length))
-  const [activeIndex, setActiveIndex] = useState(visit.index)
+  const [{ index: activeIndex, continuation }, setSlide] = useState<{
+    index: number; continuation?: string
+  }>({ index: visit.index })
   const [userPaused, setUserPaused] = useState(false)
   const [isVisible, setIsVisible] = useState(() => typeof window !== 'undefined' && !('IntersectionObserver' in window))
   const [documentVisible, setDocumentVisible] = useState(() => (
@@ -206,7 +222,9 @@ export default function HeroVideoCarousel({ reduceMotion, entrance = false, susp
   const dataSaver = useDataSaver()
   const mobileMedia = useMobileHeroMedia()
   const activeVideoFailed = Boolean(failedVideos[HERO_VIDEO_SLIDES[activeIndex].id])
-  const mediaAllowed = !motionIsReduced && !dataSaver && !activeVideoFailed && !suspended
+  // Opening the companion pauses playback via videoShouldPlay. Keep the admitted
+  // source so closing the panel does not restart a download or rewind the scene.
+  const mediaAllowed = !motionIsReduced && !dataSaver && !activeVideoFailed
   const mediaReady = readyVideoId === `${HERO_VIDEO_SLIDES[activeIndex].id}-${mobileMedia ? 'mobile' : 'desktop'}`
   const videoShouldPlay = shouldPlayHeroVideo({
     motionIsReduced,
@@ -246,18 +264,23 @@ export default function HeroVideoCarousel({ reduceMotion, entrance = false, susp
 
   useEffect(() => {
     setReadyVideoId(null)
+    // The keyed source consumed this hint on mount. A later remount (e.g.
+    // switching off data saver) must go through the normal idle gate again.
+    setSlide(current => current.continuation ? { index: current.index } : current)
   }, [activeVideoKey, mediaAllowed])
 
   function selectSlide(index: number) {
     if (index === activeIndex) return
     setReadyVideoId(null)
-    setActiveIndex(index)
+    setSlide({ index })
   }
 
   function advanceSlide() {
-    if (playbackPaused) return
+    if (playbackPaused || document.hidden) return
+    const index = nextHeroSlideIndex(activeIndex, HERO_VIDEO_SLIDES.length)
+    const next = HERO_VIDEO_SLIDES[index]
     setReadyVideoId(null)
-    setActiveIndex((current) => nextHeroSlideIndex(current, HERO_VIDEO_SLIDES.length))
+    setSlide({ index, continuation: mobileMedia ? next.mobileVideoSrc : next.desktopVideoSrc })
   }
 
   function togglePlayback() {
@@ -298,6 +321,8 @@ export default function HeroVideoCarousel({ reduceMotion, entrance = false, susp
               key={activeVideoKey}
               src={activeVideoSrc}
               playAllowed={videoShouldPlay}
+              inViewport={isVisible}
+              continuing={continuation === activeVideoSrc}
               ready={mediaReady}
               onLoadedData={() => setReadyVideoId(activeVideoKey)}
               onEnded={advanceSlide}
