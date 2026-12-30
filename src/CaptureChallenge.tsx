@@ -18,6 +18,8 @@ export default function CaptureChallenge({capture,question,blocked,onPrepare,bus
  const earned=trial.answers.filter(a=>a.correct).length;
  const [heard,setHeard]=useState(''),[confirmSkip,setConfirmSkip]=useState(false);
  const root=useRef<HTMLDivElement>(null);
+ // Touch browsers can deliver a click to the new button under a lifted finger.
+ const pressed=useRef<HTMLButtonElement|null>(null);
  const lock=useRef(false),title=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{const opener=document.activeElement as HTMLElement|null;const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous;opener?.isConnected&&opener.focus();};},[]);
  useEffect(()=>{stopVoice();title.current?.focus();return()=>stopVoice();},[index,active]);
@@ -42,7 +44,17 @@ export default function CaptureChallenge({capture,question,blocked,onPrepare,bus
      <div className="capture-prompt"><h3>{question.prompt}</h3>{(allowsReadAloud(trial.grade)||!!question.audio)&&<button aria-label={question.audio?'播放題目音檔':'聽題目'} disabled={busy||!online} onClick={()=>onListen(question,()=>setHeard(question.id))}>{question.audio?'播放題目音檔':'🔊 聽題目'}</button>}</div>
      {question.visual&&<p className="math-visual" data-learning-content>{question.visual}</p>}
      {question.image&&<img className="capture-question-image" src={question.image} alt="題目圖片"/>}
-     <div className="capture-answers">{question.options.map((o,i)=><button key={i} disabled={busy||!online||!!question.audio&&heard!==question.id} onClick={async()=>{if(lock.current)return;lock.current=true;setConfirmSkip(false);try{await onAnswer(index,i);}finally{lock.current=false;}}}>
+     <div key={index+":"+question.id} className="capture-answers">{question.options.map((o,i)=><button key={i}
+      disabled={busy||!online||!!question.audio&&heard!==question.id}
+      onPointerDown={event=>{pressed.current=event.currentTarget;}}
+      onClick={async event=>{
+       const start=pressed.current;
+       pressed.current=null;
+       if(lock.current||(event.detail>0&&start&&start!==event.currentTarget))return;
+       lock.current=true;
+       setConfirmSkip(false);
+       try{await onAnswer(index,i);}finally{lock.current=false;}
+      }}>
       <ChoiceView choice={o} grade={trial.grade} hideReadingHints={question.hideReadingHints} pictureOnly={trial.grade===1&&question.course==='words'}/>
 
      </button>)}</div>
