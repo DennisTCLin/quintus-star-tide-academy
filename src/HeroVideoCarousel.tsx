@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { deferHeroMedia, nextHeroSlideIndex, pauseHeroVideo, readHeroVisit, saveHeroVisit, shouldPlayHeroVideo } from './hero-carousel'
+import { deferHeroMedia, nextHeroSlideIndex, pauseHeroVideo, pinBufferedHeroFrame, readHeroVisit, saveHeroVisit, shouldPlayHeroVideo } from './hero-carousel'
 
 type NetworkConnection = EventTarget & { saveData?: boolean }
 
@@ -167,12 +167,13 @@ function useDeferredMedia(enabled: boolean, continuing: boolean) {
   return mediaReady
 }
 
-function HeroVideoSource({ src, playAllowed, continuing, ready, onLoadedData, onEnded, onError, onBlocked }: {
-  src: string; playAllowed: boolean; continuing: boolean; ready: boolean;
+function HeroVideoSource({ src, playAllowed, inViewport, continuing, ready, onLoadedData, onEnded, onError, onBlocked }: {
+  src: string; playAllowed: boolean; inViewport: boolean; continuing: boolean; ready: boolean;
   onLoadedData: () => void; onEnded: () => void; onError: () => void; onBlocked: () => void;
 }) {
   const admitted = useDeferredMedia(playAllowed, continuing)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const leftViewport = useRef(false)
   const clearPosition = useRef<() => void>()
   useEffect(() => () => clearPosition.current?.(), [])
   const blockedRef = useRef(onBlocked)
@@ -181,16 +182,21 @@ function HeroVideoSource({ src, playAllowed, continuing, ready, onLoadedData, on
     const video = videoRef.current
     if (!video) return
     if (!playAllowed) {
+      if (!inViewport) leftViewport.current = true
       clearPosition.current?.()
       clearPosition.current = pauseHeroVideo(video)
       return
+    }
+    if (leftViewport.current) {
+      leftViewport.current = false
+      pinBufferedHeroFrame(video)
     }
     let cancelled = false
     void video.play().catch((error: unknown) => {
       if (!cancelled && error instanceof DOMException && error.name === 'NotAllowedError') blockedRef.current()
     })
     return () => { cancelled = true; video.pause() }
-  }, [admitted, playAllowed])
+  }, [admitted, playAllowed, inViewport])
   if (!admitted) return null
   return <video ref={videoRef} className={ready ? 'ready' : ''} src={src}
     muted playsInline preload="metadata" tabIndex={-1}
@@ -315,6 +321,7 @@ export default function HeroVideoCarousel({ reduceMotion, entrance = false, susp
               key={activeVideoKey}
               src={activeVideoSrc}
               playAllowed={videoShouldPlay}
+              inViewport={isVisible}
               continuing={continuation === activeVideoSrc}
               ready={mediaReady}
               onLoadedData={() => setReadyVideoId(activeVideoKey)}

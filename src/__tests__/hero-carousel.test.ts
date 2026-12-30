@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import HeroVideoCarousel, { HERO_VIDEO_SLIDES } from '../HeroVideoCarousel'
-import { chooseHeroVisit, deferHeroMedia, nextHeroSlideIndex, pauseHeroVideo, shouldPlayHeroVideo } from '../hero-carousel'
+import { chooseHeroVisit, deferHeroMedia, nextHeroSlideIndex, pauseHeroVideo, pinBufferedHeroFrame, shouldPlayHeroVideo } from '../hero-carousel'
 
 describe('hero video carousel policy', () => {
   it('advances through the six-shot voyage and wraps safely', () => {
@@ -128,6 +128,31 @@ describe('paused harbor video position', () => {
       pause() { this.paused = true },
     }) as unknown as HTMLVideoElement
   }
+  it('pins a paused frame in the second buffered interval without playing', () => {
+    const video = clip()
+    video.pause()
+    const set = vi.fn()
+    Object.defineProperty(video, 'currentTime', { get: () => 3, set })
+    Object.defineProperty(video, 'buffered', { value: { length: 2, start: (i: number) => i * 2, end: (i: number) => i * 2 + 1.5 } })
+    pinBufferedHeroFrame(video)
+    expect(set).toHaveBeenCalledWith(3)
+    expect(video.paused).toBe(true)
+  })
+  it('leaves playback, pending seeks and unbuffered frames alone', () => {
+    const video = clip()
+    const set = vi.fn()
+    Object.defineProperty(video, 'currentTime', { get: () => 3, set })
+    const ranges = { length: 1, start: () => 2, end: () => 4 }
+    Object.defineProperty(video, 'buffered', { value: ranges })
+    pinBufferedHeroFrame(video)
+    video.pause()
+    Object.assign(video, { seeking: true })
+    pinBufferedHeroFrame(video)
+    Object.assign(video, { seeking: false })
+    ranges.end = () => 3
+    pinBufferedHeroFrame(video)
+    expect(set).not.toHaveBeenCalled()
+  })
   function rewind(video: HTMLVideoElement) {
     video.currentTime = 0
     video.dispatchEvent(new Event('timeupdate'))
