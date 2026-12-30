@@ -206,7 +206,9 @@ export default function HeroVideoCarousel({ reduceMotion, entrance = false, susp
   const dataSaver = useDataSaver()
   const mobileMedia = useMobileHeroMedia()
   const activeVideoFailed = Boolean(failedVideos[HERO_VIDEO_SLIDES[activeIndex].id])
-  const mediaAllowed = !motionIsReduced && !dataSaver && !activeVideoFailed && !suspended
+  // Opening the companion pauses playback via videoShouldPlay. Keep the admitted
+  // source so closing the panel does not restart a download or rewind the scene.
+  const mediaAllowed = !motionIsReduced && !dataSaver && !activeVideoFailed
   const mediaReady = readyVideoId === `${HERO_VIDEO_SLIDES[activeIndex].id}-${mobileMedia ? 'mobile' : 'desktop'}`
   const videoShouldPlay = shouldPlayHeroVideo({
     motionIsReduced,

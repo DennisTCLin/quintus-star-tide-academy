@@ -1060,7 +1060,9 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
   const harborAction = isAdult?(adult?.learning.snapshot?.state.session&&!adult.learning.snapshot.state.session.complete?"繼續英文挑戰":"選一座英文島出發"):departure!.action;
   const harborHint = isAdult?"學英文、養夥伴，和家人一起航向星海。":departure!.hint;
   const companionPageQuiet = (isAdult&&page==="learn") || !!quizPreparing || page === "review" || page === "cinema" || page === "leaderboard" || page === "battle" || page === "conquest" || companionQuiet(page, !!quizCombatActive, arenaCombatActive, false);
-  const companionOverlay = !!(mailboxOpen || giftTarget!==null || moreNav || viewCollection || chooser || coursePicker || pickedPet || leave || handoff || islandChoice);
+  // Capture can reopen on login with the harbor still visible under the dialog.
+  const companionOverlay = !!(focusedCapture || mailboxOpen || giftTarget!==null || moreNav || viewCollection || chooser || coursePicker || pickedPet || leave || handoff || islandChoice);
+  const harborMotionSuspended = companionOpen || companionOverlay;
   const companion = <TideglowCompanion mascot={mascot} key={`${cloud.state.csrf}:${id}`} player={id} csrf={cloud.state.csrf} name={player.name} grade={grade} facts={guideFacts(p)} petName={petById(p.equipped)?.name}
             reduced={battleReducedMotion} online={cloud.online} onReady={requestLearning} page={page} completed={page === 'learn' && !!run && run.status !== 'active'}
             courseName={run ? COURSES[grade].find(c => c.id === run.course)?.name : undefined}
@@ -1178,7 +1180,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
             {page === "room" && <RoomEditor key={id} onLoadBack={()=>navigate("home")} profile={p} reduced={battleReducedMotion} busy={busy} online={cloud.online} onDirtyChange={setHomeDirty} onBack={()=>navigate("territory")} onTrain={requestLearning} onAction={command=>change({...command,player:id})}/>}
             {page === "home" && (
                 <section className="family-hero family-hero--media">
-                  <HeroVideoCarousel reduceMotion={reduceMotion} suspended={companionOpen} />
+                  <HeroVideoCarousel reduceMotion={reduceMotion} suspended={harborMotionSuspended} />
                   <div className="family-hero-copy">
                     <span className="voyager-badge"><PlayerAvatar id={player.id} /> {player.name}</span>
                     <h2>一起去冒險</h2>
@@ -1192,7 +1194,7 @@ export function Game({ cloud }: { cloud: ReturnType<typeof useCloud> }) {
               <>
                 <StoryCinemaEntry onOpen={story=>{setCinemaStart(story);navigate("cinema");}} />
                 {isAdult&&adult?<Suspense fallback={<p role="status">正在展開英文航線…</p>}><AdultCourseMap learning={adult.learning} onStart={()=>navigate("learn")}/></Suspense>:<CourseSelection profile={p} onIsland={() => selectIsland("island")} islandRun={p.mathIsland?.run} grade={grade} run={run} online={cloud.online} busy={busy}
-                  reduced={battleReducedMotion} motionGranted={islandMapActive} motionSuspended={companionOpen} onMotionActivity={setIslandMapActive}
+                  reduced={battleReducedMotion} motionGranted={islandMapActive} motionSuspended={harborMotionSuspended} onMotionActivity={setIslandMapActive}
                   onStart={selectIsland} onResume={() => navigate("learn")}
                   onSpeak={text => speak(text, () => setNotice("暫時無法朗讀航線說明，請依照圖案和文字操作。"))} />}
                 <div className="harbor-shortcuts">
