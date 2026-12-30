@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { collectionWeekStart, taipeiDay, independentSuccess, questionById, deploymentBlock, currentUnit, advanceConquest, expeditionRoster } from '../build/game.mjs';
 import { ensureSchema } from './schema-migration.mjs';
 import { socialGuard, worldContacts, resolveWorldContact } from './world-identity.mjs';
+import { findRallyCrew, rallyCrew, rallyCrewSeat } from './rally-crew.mjs';
 
 const dayMs = 86400000;
 const targets = ['霧礁燈塔', '沉星哨站', '望潮燈塔', '黑沙港哨站'];
@@ -30,6 +31,7 @@ export async function ensureRallies(pool) {
     CREATE TABLE IF NOT EXISTS conquest_rally_commands (
       member uuid NOT NULL REFERENCES player_logins(id) ON DELETE CASCADE, id uuid NOT NULL, payload jsonb NOT NULL,
       PRIMARY KEY(member,id));
+    ALTER TABLE conquest_rallies ADD COLUMN IF NOT EXISTS npc_crew text;
   `);
 }
 
@@ -133,15 +135,16 @@ export function rallyService({transaction,lockSession}) {
       if(room.my_seat) {
         const seats=await seatsOf(db,room.id);
         const available=await crewAvailable(db,room.captain,seats.map(s=>s.member));
-        const members=available?seats.map(s=>({...publicSeat(s),name:s.member===me?'你':contacts.find(p=>p.id===s.member)?.name})):[];
-        active={id:room.id,seat:room.my_seat,available,members};
+        const members=available?[...seats.map(s=>({...publicSeat(s),name:s.member===me?'你':contacts.find(p=>p.id===s.member)?.name})),...rallyCrewSeat(room.npc_crew)]:[];
+        active={id:room.id,seat:room.my_seat,available,members,npc:available?room.npc_crew:null,
+          canInviteNpc:room.invited.length<3,waitingForFriend:room.invited.length>0&&seats.length<2};
       } else if(await visibleInvite(db,room,me) && await crewAvailable(db,room.captain,[...(await seatsOf(db,room.id)).map(s=>s.member),me])) {
         invites.push({id:room.id,captain:contacts.find(p=>p.id===room.captain)?.name??'好友'});
       }
     }
     const reports=(await db.query(`SELECT r.report FROM conquest_rally_seats s JOIN conquest_rallies r ON r.id=s.room
       WHERE s.member=$1 AND r.status='settled' ORDER BY r.week DESC`,[me])).rows.map(r=>r.report);
-    return {target,active,invites,reports,friends:contacts.map(({key,name})=>({key,name}))};
+    return {target,active,invites,reports,friends:contacts.map(({key,name})=>({key,name})),npcCrew:rallyCrew};
   }
   return {
     read:(user,player)=>transaction(async db=>{
@@ -151,7 +154,7 @@ export function rallyService({transaction,lockSession}) {
       return overview(db,me,Date.now());
     }),
     command:(user,b)=>transaction(async db=>{
-      const fields={create:['friends'],join:[],leave:[],dispatch:['unit'],recall:[],launch:[],cancel:[]};
+      const fields={create:['friends','npc'],join:[],leave:[],dispatch:['unit'],recall:[],launch:[],cancel:[],npc:['npc']};
       need(b && Object.hasOwn(fields,b.type) && uuid(b.commandId) && uuid(b.room)
         && Object.keys(b).every(k=>['type','commandId','room','week','player',...fields[b.type]].includes(k)), '集結指令無效');
       await lockSession(db,user);
@@ -164,7 +167,10 @@ export function rallyService({transaction,lockSession}) {
       const mine=(await db.query('SELECT room FROM conquest_rally_seats WHERE member=$1 AND week=$2',[me,target.week])).rows[0];
       if(b.type==='create'){
         need(!mine,'本週已參加集結',409);
-        need(Array.isArray(b.friends)&&b.friends.length>=1&&b.friends.length<=3&&b.friends.every(uuid),'選擇一至三位好友');
+        need(b.npc==null||findRallyCrew(b.npc),'系統航員無效');
+        const npc=b.npc??null;
+        need(Array.isArray(b.friends)&&b.friends.every(uuid)&&b.friends.length+Number(!!npc)>=1
+          &&b.friends.length+Number(!!npc)<=3,'請選擇一至三位隊員');
         const ids=[];
         for(const key of b.friends){
           const peer=await resolveWorldContact(db,me,key);
@@ -172,7 +178,7 @@ export function rallyService({transaction,lockSession}) {
           await checkPair(db,me,peer,true);
           need(await crewAvailable(db,me,[me,peer]),'目前無法邀請這位好友',403);ids.push(peer);
         }
-        const inserted=await db.query("INSERT INTO conquest_rallies(id,week,captain,invited,status) VALUES($1,$2,$3,$4,'open') ON CONFLICT DO NOTHING",[b.room,target.week,me,ids]);
+        const inserted=await db.query("INSERT INTO conquest_rallies(id,week,captain,invited,status,npc_crew) VALUES($1,$2,$3,$4,'open',$5) ON CONFLICT DO NOTHING",[b.room,target.week,me,ids,npc]);
         need(inserted.rowCount,'集結已建立，請查看名單',409);
         await db.query('INSERT INTO conquest_rally_seats(room,week,member,seat,joined_at) VALUES($1,$2,$3,1,$4)',[b.room,target.week,me,now]);
       } else {
@@ -183,7 +189,7 @@ export function rallyService({transaction,lockSession}) {
           need(!mine,'本週已參加集結',409);
           await checkPair(db,r.captain,me,true);
           need(await crewAvailable(db,r.captain,[...seats.map(s=>s.member),me]),'目前無法參加這次集結',403);
-          const position=[2,3,4].find(index=>seats.every(s=>s.seat!==index));
+          const position=(r.npc_crew?[2,3]:[2,3,4]).find(index=>seats.every(s=>s.seat!==index));
           need(position,'集結人數已滿',409);
           await db.query('INSERT INTO conquest_rally_seats(room,week,member,seat,joined_at) VALUES($1,$2,$3,$4,$5)',[r.id,target.week,me,position,now]);
         } else {
@@ -195,6 +201,12 @@ export function rallyService({transaction,lockSession}) {
           } else if(b.type==='leave'){
             need(r.captain!==me,'隊長可以解散集結',409);
             await db.query('DELETE FROM conquest_rally_seats WHERE room=$1 AND member=$2',[r.id,me]);
+          } else if(b.type==='npc'){
+            need(r.captain===me,'只有隊長能更換系統航員',403);
+            need(b.npc===null||findRallyCrew(b.npc),'系統航員無效');
+            need(r.invited.length<3,'已為三位好友保留席位',409);
+            need(await crewAvailable(db,r.captain,seats.map(s=>s.member)),'目前無法更換系統航員',403);
+            await db.query('UPDATE conquest_rallies SET npc_crew=$2 WHERE id=$1',[r.id,b.npc]);
           } else if(b.type==='dispatch' || b.type==='recall'){
             let unit=null;
             if(b.type==='dispatch'){
@@ -215,7 +227,8 @@ export function rallyService({transaction,lockSession}) {
             await db.query('UPDATE conquest_rally_seats SET unit=$3 WHERE room=$1 AND member=$2',[r.id,me,unit]);
           } else {
             need(r.captain===me,'只有隊長能出發',403);
-            const members=seats.map(publicSeat);
+            need(!r.invited.length||seats.length>=2,'等好友加入後再出發',409);
+            const members=[...seats.map(publicSeat),...rallyCrewSeat(r.npc_crew)];
             need(members.length>=2 && members.every(s=>strength(s)>0),'至少兩位隊員加入，每位都要派夥伴或送一箱補給',409);
             need(await crewAvailable(db,r.captain,seats.map(s=>s.member)),'目前無法一起出發',403);
             const power=members.reduce((n,s)=>n+strength(s),0);

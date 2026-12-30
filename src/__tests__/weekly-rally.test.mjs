@@ -70,6 +70,43 @@ suite('weekly Dark Tide friends rally',()=>{
     await api.pool.query('DELETE FROM request_limits');week=weeklyTarget(Date.now()).week;room=randomUUID();
   });
   afterAll(async()=>{if(server)await new Promise(r=>server.close(r));await api?.close();});
+  it('lets a player and a labelled NPC sail after the human contributes, without creating a player account',async()=>{
+    const kept=await snapshots();
+    const loginCount=(await api.pool.query('SELECT count(*) FROM player_logins')).rows[0].count;
+    const roster=(await expectOK(read(0))).npcCrew;
+    expect(new Set(roster.map(c=>c.id)).size).toBe(4);
+    expect((await act(0,'create',{friends:[],npc:'invented'})).status).toBe(400);
+    const created=await expectOK(act(0,'create',{friends:[],npc:'he'}));
+    expect(created.active.members).toContainEqual({seat:4,name:'阿禾',npc:true,unit:null,crates:1});
+    expect((await act(0,'launch')).status).toBe(409);
+    await expectOK(act(0,'dispatch',{unit:'tideglow'}));
+    const board=await expectOK(act(0,'launch'));
+    expect(board.reports[0].members).toMatchObject([
+      {seat:1,unit:{id:'tideglow',power:2},crates:0},
+      {seat:4,name:'阿禾',npc:true,unit:null,crates:1},
+    ]);
+    expect(board.reports[0].power).toBe(3);
+    expect((await expectOK(read(1))).reports).toEqual([]);
+    expect((await api.pool.query('SELECT count(*) FROM player_logins')).rows[0].count).toBe(loginCount);
+    expect(await snapshots()).toEqual(kept);
+  });
+  it('reserves invited friends’ places and shares the NPC report with real teammates',async()=>{
+    expect((await act(0,'create',{npc:'lan',friends:[1,2,3].map(i=>users[i].memberId)})).status).toBe(400);
+    await expectOK(act(0,'create',{npc:'lan',friends:[1,2].map(i=>users[i].memberId)}));
+    await expectOK(act(0,'dispatch',{unit:'tideglow'}));
+    expect((await act(0,'launch')).status).toBe(409);
+    await expectOK(act(1,'join'));
+    await expectOK(act(2,'join'));
+    expect((await act(1,'npc',{npc:null})).status).toBe(403);
+    expect((await act(0,'npc',{npc:'lu',power:99})).status).toBe(400);
+    const switched=await expectOK(act(0,'npc',{npc:'lu'}));
+    expect(switched.active.members.map(s=>s.seat)).toEqual([1,2,3,4]);
+    expect(switched.active.members[3]).toMatchObject({name:'露露',npc:true,unit:{power:1}});
+    for(const i of [0,1,2])await expectOK(act(i,'dispatch',{unit:'tideglow'}));
+    const launched=await expectOK(act(0,'launch'));
+    expect((await expectOK(read(1))).reports).toEqual(launched.reports);
+    expect(launched.reports[0].power).toBe(7);
+  });
   it('allows one to three selected friends, hides outsiders, enforces CSRF, consent and minimum turnout',async()=>{
     const kept=await snapshots();
     expect((await call('conquest/rally?player=quintus')).status).toBe(401);
