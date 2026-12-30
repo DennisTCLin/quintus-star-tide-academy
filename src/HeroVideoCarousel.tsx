@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { deferHeroMedia, nextHeroSlideIndex, readHeroVisit, saveHeroVisit, shouldPlayHeroVideo } from './hero-carousel'
+import { deferHeroMedia, nextHeroSlideIndex, pauseHeroVideo, readHeroVisit, saveHeroVisit, shouldPlayHeroVideo } from './hero-carousel'
 
 type NetworkConnection = EventTarget & { saveData?: boolean }
 
@@ -171,12 +171,18 @@ function HeroVideoSource({ src, playAllowed, ready, onLoadedData, onEnded, onErr
 }) {
   const admitted = useDeferredMedia(playAllowed)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const clearPosition = useRef<() => void>()
+  useEffect(() => () => clearPosition.current?.(), [])
   const blockedRef = useRef(onBlocked)
   blockedRef.current = onBlocked
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    if (!playAllowed) { video.pause(); return }
+    if (!playAllowed) {
+      clearPosition.current?.()
+      clearPosition.current = pauseHeroVideo(video)
+      return
+    }
     let cancelled = false
     void video.play().catch((error: unknown) => {
       if (!cancelled && error instanceof DOMException && error.name === 'NotAllowedError') blockedRef.current()

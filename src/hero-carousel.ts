@@ -23,6 +23,33 @@ export function shouldPlayHeroVideo(state: HeroPlaybackState) {
     && !state.failed
 }
 
+// WebKit may report time 0 just after a paused, offscreen clip re-enters view.
+// Restore that source once, without starting playback or undoing an intentional seek.
+export function pauseHeroVideo(video: HTMLVideoElement): () => void {
+  video.pause()
+  const at = video.currentTime, src = video.currentSrc
+  if (!src || at < 0.25 || video.seeking || video.ended || video.loop) return () => {}
+
+  const cancelEvents = ['seeking', 'emptied', 'loadstart', 'error', 'abort', 'ended']
+  const dispose = () => {
+    for (const name of cancelEvents) video.removeEventListener(name, dispose)
+    video.removeEventListener('timeupdate', check)
+  }
+  function check() {
+    if (!video.isConnected || video.seeking || video.ended || video.currentSrc !== src) {
+      dispose()
+    } else if (video.currentTime < 0.1 && video.readyState >= 1 && at < video.duration) {
+      dispose()
+      video.currentTime = at
+    } else if (!video.paused && video.currentTime > at + 0.1) {
+      dispose()
+    }
+  }
+  for (const name of cancelEvents) video.addEventListener(name, dispose)
+  video.addEventListener('timeupdate', check)
+  return dispose
+}
+
 type MediaScheduler = {
   requestIdleCallback?: (callback: () => void, options: { timeout: number }) => number
   cancelIdleCallback?: (handle: number) => void

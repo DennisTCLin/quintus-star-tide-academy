@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import HeroVideoCarousel, { HERO_VIDEO_SLIDES } from '../HeroVideoCarousel'
-import { chooseHeroVisit, deferHeroMedia, nextHeroSlideIndex, shouldPlayHeroVideo } from '../hero-carousel'
+import { chooseHeroVisit, deferHeroMedia, nextHeroSlideIndex, pauseHeroVideo, shouldPlayHeroVideo } from '../hero-carousel'
 
 describe('hero video carousel policy', () => {
   it('advances through the six-shot voyage and wraps safely', () => {
@@ -117,5 +117,48 @@ describe('hero video carousel policy', () => {
     deferHeroMedia(currentSource, scheduler)
     queue[0](); queue[1]()
     expect(oldSource).not.toHaveBeenCalled(); expect(currentSource).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('paused harbor video position', () => {
+  function clip() {
+    return Object.assign(new EventTarget(), {
+      currentSrc: 'harbor.mp4', currentTime: 3, duration: 8, readyState: 4,
+      paused: false, isConnected: true, ended: false, seeking: false, loop: false,
+      pause() { this.paused = true },
+    }) as unknown as HTMLVideoElement
+  }
+  function rewind(video: HTMLVideoElement) {
+    video.currentTime = 0
+    video.dispatchEvent(new Event('timeupdate'))
+  }
+  it('recovers an unexpected rewind once, without overriding manual pause', () => {
+    const video = clip()
+    pauseHeroVideo(video)
+    rewind(video)
+    expect(video.currentTime).toBe(3)
+    expect(video.paused).toBe(true)
+    rewind(video)
+    expect(video.currentTime).toBe(0)
+  })
+  it.each(['seeking', 'loadstart', 'emptied', 'ended', 'error', 'abort'])('leaves playback alone after %s', event => {
+    const video = clip()
+    pauseHeroVideo(video)
+    video.dispatchEvent(new Event(event))
+    rewind(video)
+    expect(video.currentTime).toBe(0)
+  })
+  it('disarms after normal playback, source replacement or unmount', () => {
+    for (const action of ['progress', 'source', 'unmount']) {
+      const video = clip()
+      const dispose = pauseHeroVideo(video)
+      if (action === 'progress') {
+        Object.assign(video, { paused: false, currentTime: 3.2 })
+        video.dispatchEvent(new Event('timeupdate'))
+      } else if (action === 'source') Object.assign(video, { currentSrc: 'next.mp4' })
+      else dispose()
+      rewind(video)
+      expect(video.currentTime).toBe(0)
+    }
   })
 })
