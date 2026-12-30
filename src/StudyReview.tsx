@@ -45,7 +45,8 @@ export default function StudyReview({ lesson, session: r, question: q, grade, bu
   const battle = useStudyBattle(r, companion, reduced);
   const [heard, setHeard] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
-  const key = `${r?.id}:${r?.index}:${r?.phase}`;
+  const key = JSON.stringify([r?.id, r?.index, r?.phase, q?.id, lesson?.example?.id]);
+  const pressedQuestion = useRef<string>();
   useEffect(() => { setHeard(''); stopVoice(); heading.current?.focus(); resetFamilyScroll(); return stopVoice; }, [key]);
   const feedback = useRef<HTMLDivElement>(null);
   const motionKey = battle.motion?.key;
@@ -72,7 +73,13 @@ export default function StudyReview({ lesson, session: r, question: q, grade, bu
   const chrome=<header className="pilot-header"><span>🧭 {r?.mode==='learn'?'自動領航':'複習'}</span>{r&&<span className="pilot-steps" aria-label={`第 ${r.index+1} 題，共 ${r.questions.length} 題`}>{r.questions.map((_,i)=><i key={i} className={i<r.index||i===r.index&&r.settled?'done':i===r.index?'current':''}/>)}</span>}<button className="pilot-rest" aria-label="休息，保留進度" disabled={locked} onClick={()=>void rest()}>⏸</button></header>;
   const frame = (content: ReactNode) => <section className="f-panel study-session pilot-session" aria-label={r?.mode==='learn'?'領航題目':'複習題目'}>{chrome}
     <StudyBattle session={r} companion={companion} opponent={opponent} reduced={reduced} motion={battle.motion} onSkip={battle.skip} />
-    <div className="pilot-controls">{lesson?.lessonBased&&<p className="study-eyebrow">{lesson.title}</p>}{content}</div>
+    <div className="pilot-controls" key={key}
+      onPointerDownCapture={() => { pressedQuestion.current = key; }}
+      onClickCapture={event => {
+        const from = pressedQuestion.current;
+        pressedQuestion.current = undefined;
+        if (event.detail > 0 && from && from !== key) event.stopPropagation();
+      }}>{lesson?.lessonBased&&<p className="study-eyebrow">{lesson.title}</p>}{content}</div>
   </section>;
   if(!r)return frame(<><h1 ref={heading} tabIndex={-1}>去哪一座島？</h1><div className="pilot-courses">{COURSES[grade].map(c=><button className="f-primary" key={c.id} disabled={locked} onClick={()=>onStart('learn',c.id)}>{c.name}</button>)}</div></>);
   if(r.status==='paused'||r.phase==='scope')return frame(<><h1 ref={heading} tabIndex={-1}>接著玩</h1><button className="f-primary" disabled={locked} onClick={()=>onStart(r.mode,r.course)}>▶ 繼續</button></>);
@@ -87,17 +94,21 @@ export default function StudyReview({ lesson, session: r, question: q, grade, bu
     <div className="pilot-next"><button className="f-primary" disabled={locked||!lessonFigure.ready} onClick={()=>void act('learning-lesson',{done:true})}>▶ 換我試試</button></div>
   </>);
   if(!q)return resumeUpdatedStudy();
+  const stageLabel = r.mode !== 'learn' ? '複習'
+    : lesson?.stage === 'exam' ? '考題驗收'
+    : lesson?.stage === 'application' ? '應用'
+    : lesson?.stage === 'foundation' ? '試試看' : '探路';
   const needsAudio=grade<=2&&!!q.audio;
   const listen=()=>q.audio?playRecording(q.audio,q.end,()=>setHeard(key),onError):speak(questionSpeech({...q,grade}),onError,q.course==='english'?'en-US':'zh-TW');
   return frame(<>
-    <div className="pilot-heading"><span className="study-eyebrow">{r.mode==='learn'?(r.assisted?'練一練':lesson?.stage==='exam'?'考題驗收':lesson?.stage==='application'?'應用練習':lesson?.stage==='foundation'?'基礎練習':'探路'):'複習'} · {r.index+1} / {r.questions.length}</span>{showSpeech&&<button data-read-aloud aria-label="聽題目" disabled={locked} onClick={listen}>👂 聽 {heard===key?'✓':''}</button>}</div>
+    <div className="pilot-heading"><span className="study-eyebrow">{stageLabel} · {r.index+1} / {r.questions.length}</span>{showSpeech&&<button data-read-aloud aria-label="聽題目" disabled={locked} onClick={listen}>👂 聽 {heard===key?'✓':''}</button>}</div>
     <h1 ref={heading} tabIndex={-1}><QuestionPrompt question={q} grade={grade}/></h1>
     {q.visual&&<p className="math-visual" data-learning-content>{q.visual}</p>}<QuestionFigure question={q} onReady={figure.onReady}/>
     {needsAudio&&heard!==key&&!r.settled&&<p className="pilot-audio-cue">👆 先聽，再選</p>}
     <div className="answer-grid">{q.options.map((option,i)=><AnswerOption key={i} disabled={locked||!figure.ready||r.status!=='active'||r.settled||needsAudio&&heard!==key} className={r.settled&&i===q.answer?'correct':''} label={`選擇 ${i+1}：${option.text}`} listening={canListenToEnglishChoices(grade,q)?{text:option.text,disabled:locked||r.settled,play:()=>speak(option.text,onError,'en-US'),stop:stopVoice}:undefined} onAnswer={()=>{stopVoice();void act('review-answer',{choice:i});}}>
       <ChoiceView choice={option} grade={grade} hideReadingHints={q.hideReadingHints} pictureOnly={grade===1&&q.course==='words'}/>
     </AnswerOption>)}</div>
-    {!r.settled&&<div className="pilot-help">{r.mode==='learn'?<button disabled={locked} onClick={()=>{stopVoice();void act('learning-lesson',{done:false});}}>💡 教我</button>:<button disabled={locked||r.assisted} onClick={()=>void act('review-hint')}>💡 提示</button>}<span>♡ 不扣血 · 不計時</span></div>}
+    {!r.settled&&<div className="pilot-help">{r.mode==='learn'?<button disabled={locked} onClick={()=>{stopVoice();void act('learning-lesson',{done:false});}}>💡 {r.assisted?'再看一次':'教我'}</button>:<button disabled={locked||r.assisted} onClick={()=>void act('review-hint')}>💡 提示</button>}<span>♡ 不扣血 · 不計時</span></div>}
     {r.assisted&&!r.settled&&r.mode!=='learn'&&<p className="hint-box">{q.hint}</p>}
     <div ref={feedback}>
     {r.settled&&<div className="answer-explanation" role="status"><div className="pilot-heading"><h2>{r.answers[r.index]?'✓ 答對了':'一起看解法'}</h2>{showSpeech&&<button aria-label="聽解法" onClick={()=>speak(q.explanation??'',onError,q.course==='english'?'en-US':'zh-TW')}>🔊 聽</button>}</div>

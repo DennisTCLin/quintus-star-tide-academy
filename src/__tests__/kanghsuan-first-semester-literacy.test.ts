@@ -4,12 +4,12 @@ import { newFamily, validateFamily } from '../adventure';
 import { reserveCaptureTrial } from '../capture-trial';
 import { KANGHSUAN_FIRST_LITERACY_TOPICS } from '../kanghsuan-first-semester-literacy';
 import { questionById } from '../learning';
-import { answerStudy, learningLesson, nextStudy, startLearning, updateLearningProgress } from '../study-review';
+import { answerStudy, nextStudy, publicLearningLesson, startLearning, updateLearningProgress } from '../study-review';
 
 const day = '2026-12-29';
 const [first,second,third] = KANGHSUAN_FIRST_LITERACY_TOPICS;
 
-it.each(['yongchun','nantun','xingan'] as const)('teaches the confirmed lesson for %s before practice and the matching paper', school => {
+it.each(['yongchun','nantun','xingan'] as const)('starts the confirmed lesson for %s with direct attempts before the matching paper', school => {
   const family=newFamily(), profile=family.profiles.qingqing, state=profile.learning;
   state.school=school;
   const baseline=structuredClone(profile);
@@ -20,11 +20,12 @@ it.each(['yongchun','nantun','xingan'] as const)('teaches the confirmed lesson f
   updateLearningProgress(state,1,third.id,'not-yet',day);
   expect(startLearning(state,1,day,'kx-progress','medials')).toBe(true);
   const session=state.study!.session!;
-  expect(session).toMatchObject({topic:first.id,phase:'lesson',example:first.guided!.example});
+  expect(session).toMatchObject({topic:first.id,phase:'answer',assisted:false});
+  expect(publicLearningLesson(state)?.example).toBeUndefined();
   expect(session.questions).not.toContain(first.guided!.example);
   expect(session.questions).not.toContain(exam.id);
 
-  learningLesson(state,session.id,0,day,true);
+  expect(state.adaptive!.examples).toEqual({});
   const initial=questionById(session.questions[0])!;
   expect(initial.level).toBe(1);
   answerStudy(state,1,session.id,0,initial.answer,day);

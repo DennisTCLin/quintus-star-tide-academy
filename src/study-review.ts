@@ -140,7 +140,10 @@ export function startStudy(s: LearningState, grade: Grade, day: string, id: stri
   need(['due', 'mistakes', 'all', 'learn'].includes(mode), '請選擇複習方式');
   need(course === undefined || COURSES[grade].some(c => c.id === course), '找不到這個科目');
   const study = s.study ??= fresh(), d = studyDay(day);
-  if(mode==='learn')return startLearning(s,grade,day,id,course);
+  // "今天練什麼" is where a child opts into new concepts. If the eligible
+  // gaps are exhausted or waiting for a retry, keep regular review available.
+  if(mode==='learn')return startLearning(s,grade,day,id,course,undefined,true)
+    || startLearning(s,grade,day,id,course);
   if (study.session && study.session.status !== 'complete' && resumeStudy(s,grade,day)) return true;
   const candidates = knownIds(s).filter(id => compatible(s, grade, questionById(id), course));
   const rank = (id: string) => { const e = study.entries[id]; return !e ? 2 : e.needsPractice ? 0 : e.due <= d ? 1 : 3; };
@@ -198,7 +201,9 @@ export function answerStudy(s: LearningState, grade: Grade, id: string, index: n
 export function nextStudy(s: LearningState, id: string, index: number, day?:string) {
   const r = active(s, id, index);
   need(r.settled && index + 1 < r.questions.length, '先完成這一題');
-  const teach=r.mode==='learn'&&(r.pilot===1 ? !r.answers[r.index] : r.preview||!r.answers[r.index]||r.assisted);
+  // Only an explicitly selected legacy preview walks through every example.
+  // Replan after a miss as before, but let the child attempt the new item first.
+  const preview=r.mode==='learn'&&r.pilot!==1&&r.preview;
   const today=day??s.adaptive?.lastLearningDay!;
   if(r.pilot===1){
     const q=questionById(r.questions[r.index])!,prefix=r.questions.slice(0,r.index+1);
@@ -213,7 +218,7 @@ export function nextStudy(s: LearningState, id: string, index: number, day?:stri
   if(r.pilot===1){r.topic=topicForQuestion(r.questions[r.index])!.id;r.example=r.questions[r.index];r.phase='answer';}
   const current=questionById(r.questions[r.index])!;
   if(r.mode==='learn'&&!progressiveQuestionReady(s,current)){replaceUnansweredLearning(s,r,current.grade,today);return true;}
-  if(teach||needsGuidedExample(s,current)){r.phase='lesson';prepareExample(s,r,today);}
+  if(preview){r.phase='lesson';prepareExample(s,r,today);}
   return true;
 }
 export function hintStudy(s: LearningState, id: string, index: number) {
@@ -235,11 +240,6 @@ function prepareExample(s:LearningState,r:StudySession,day:string) {
  // The dedicated sample stays available until the child chooses to try a practice item.
  if(r.pilot!==1||!topicForQuestion(q)?.guided)showExample(s,r.example,day);
 }
-function needsGuidedExample(s: LearningState, question: LearningQuestion) {
- const topic=topicForQuestion(question);
- return !!topic?.guided&&!s.adaptive?.examples[topic.guided.example]&&
-   !topic.questions.some(id=>{const q=questionById(id);return !!q&&independentSuccess(s,q);});
-}
 /** Low-stakes probes reuse dated independent history, never earned reward bits. */
 export function startLearning(s:LearningState,grade:Grade,day:string,id:string,course?:Course,requested?:string,advance=false) {
  enableAdaptive(s);
@@ -259,11 +259,10 @@ export function startLearning(s:LearningState,grade:Grade,day:string,id:string,c
  }
  if(advance&&!questions.length)return false;
  need(questions.length,'這些題目剛練過，先換個概念，讓記憶休息一下。');
- const first=questionById(questions[0])!,t=topicForQuestion(first)!,previous=s.adaptive?.evidence[first.id];
- const teach=!!repair&&t.id===repair||needsGuidedExample(s,first)||!!(previous&&(!previous.correct||previous.assisted)||study.entries[first.id]?.needsPractice);
+ const first=questionById(questions[0])!,t=topicForQuestion(first)!;
  if(s.adaptive)s.adaptive.lastLearningDay=day;
- const r:StudySession={id,mode:'learn',pilot:1,...(advance?{advance:true as const}:{}),course:t.course,topic:t.id,phase:teach?'lesson':'answer',example:first.id,questions,index:0,answers:[],retries:[],settled:false,assisted:false,status:'active'};
- study.session=r;if(teach)prepareExample(s,r,day);
+ const r:StudySession={id,mode:'learn',pilot:1,...(advance?{advance:true as const}:{}),course:t.course,topic:t.id,phase:'answer',example:first.id,questions,index:0,answers:[],retries:[],settled:false,assisted:false,status:'active'};
+ study.session=r;
  return true;
 }
 function pruneReview(s: LearningState, r: StudySession, exclude: (id: string) => boolean) {
@@ -319,8 +318,7 @@ function replaceUnansweredLearning(s:LearningState,r:StudySession,grade:Grade,da
  }
  r.questions=[...prefix,...replacement];r.assisted=false;r.example=replacement[0];
  const current=questionById(replacement[0])!;
- r.topic=topicForQuestion(current)!.id;r.phase=needsGuidedExample(s,current)?'lesson':'answer';
- if(r.phase==='lesson')prepareExample(s,r,day);
+ r.topic=topicForQuestion(current)!.id;r.phase='answer';
 }
 export function learningScope(s:LearningState,grade:Grade,id:string,state:'taught'|'not-yet'|'preview',day:string) {
  const r=active(s,id,0);need(r.mode==='learn'&&r.phase==='scope'&&['taught','not-yet','preview'].includes(state));

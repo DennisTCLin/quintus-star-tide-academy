@@ -5,22 +5,33 @@ import { GRADE1_CHARACTER_TOPIC } from '../grade1-character-pilot';
 import { COURSES, questionById } from '../learning';
 import { answerStudy, learningLesson, startLearning } from '../study-review';
 
-it('opens first-grade character practice with an example and keeps earlier phonics and rewards',()=>{
+it('opens first-grade character questions directly with optional help and unchanged rewards',()=>{
  const family=newFamily(), id='doudou', profile=family.profiles[id];
  const before=structuredClone(profile);
  const day='2026-12-29';
  expect(COURSES[1].find(course=>course.id==='medials')?.name).toBe('國字與拼音');
  expect(startLearning(profile.learning,1,day,'characters','medials')).toBe(true);
  const s=profile.learning, r=s.study!.session!;
+ expect(r).toMatchObject({phase:'answer',assisted:false});
+ const original=r.questions[0];
+ const independent=structuredClone(s);
+ answerStudy(independent,1,r.id,0,questionById(original)!.answer,day);
+ reportSchoolExposure(independent,1,GRADE1_CHARACTER_TOPIC.id,'taught',day);
+ expect(independent.adaptive!.evidence[original]).toMatchObject({correct:true,assisted:false});
+ expect(captureEligible(independent,questionById(original),1,'medials')).toBe(false);
+ learningLesson(s,r.id,0,day);
  expect(r).toMatchObject({phase:'lesson',example:GRADE1_CHARACTER_TOPIC.guided.example,topic:GRADE1_CHARACTER_TOPIC.id});
  expect(r.questions).not.toContain(r.example);
  expect(r.questions.every(key=>questionById(key)?.course==='medials')).toBe(true);
  const q=questionById(r.questions[0])!;
  learningLesson(s,r.id,0,day,true);
+ expect(r).toMatchObject({phase:'answer',assisted:true});
+ expect(r.questions[0]).toBe(original);
  answerStudy(s,1,r.id,0,q.answer,day);
  expect(captureEligible(s,q,1,'medials')).toBe(false);
  reportSchoolExposure(s,1,GRADE1_CHARACTER_TOPIC.id,'taught',day);
- expect(captureEligible(s,q,1,'medials')).toBe(false); // Foundation alone has not demonstrated transfer.
+ expect(captureEligible(s,q,1,'medials')).toBe(false);
+ expect(s.adaptive!.evidence[q.id].assisted).toBe(true);
  expect(profile.coins).toBe(before.coins);
  expect(profile.tickets).toBe(before.tickets);
  expect(profile.owned).toEqual(before.owned);

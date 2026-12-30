@@ -13,7 +13,7 @@ const topic = '4:math:nanyi-fraction-kind';
 const exam = questionById('g4m-tcool-20003314-i1')!;
 const current = (state: ReturnType<typeof freshLearning>) => state.study!.session!;
 
-it('teaches with a distinct example before independent practice, then admits the exact exam and schedules tomorrow', () => {
+it('starts independently with an optional distinct example, then admits the exact exam and schedules tomorrow', () => {
   const profile = newFamily().profiles.quintus;
   const state = profile.learning;
   state.school = 'dunhua';
@@ -21,14 +21,17 @@ it('teaches with a distinct example before independent practice, then admits the
   startStudy(state, 4, today, 'nanyi-pilot', 'learn', 'math');
   const round = current(state);
   expect(round.topic).toBe(topic);
-  expect(round.phase).toBe('lesson');
-  const sample = publicLearningLesson(state)?.example;
+  expect(round.phase).toBe('answer');
+  expect(publicLearningLesson(state)?.example).toBeUndefined();
+  const withHelp = structuredClone(state);
+  learningLesson(withHelp, round.id, 0, today);
+  const sample = publicLearningLesson(withHelp)?.example;
   expect(sample?.id).toBe('ny4-fraction-kind-0');
   expect(round.questions).not.toContain(sample?.id);
   expect(round.questions).not.toContain(exam.id);
   expect(challengeEligible(state, exam, 4, 'math')).toBe(false);
 
-  learningLesson(state, round.id, 0, today, true);
+  expect(state.adaptive!.examples).toEqual({});
   expect(round.assisted).toBe(false);
   const practiced = [];
   for (let index = 0; index < 2; index++) {
@@ -56,16 +59,21 @@ it('keeps school progress, publisher, and coached attempts separate', () => {
   state.school = 'dunhua';
   startStudy(state, 4, today, 'unknown-progress', 'learn', 'math');
   const round=current(state);
-  learningLesson(state, round.id, 0, today, true);
+  expect(state.adaptive!.examples).toEqual({});
   const first = questionById(round.questions[0])!;
   answerStudy(state, 4, round.id, 0, (first.answer + 1) % first.options.length, today);
   nextStudy(state, round.id, 0, today);
-  expect(round.phase).toBe('lesson');
-  expect(publicLearningLesson(state)?.example?.id).not.toBe(round.questions[1]);
-  learningLesson(state, round.id, 1, today, true);
+  expect(round).toMatchObject({phase:'answer',assisted:false});
+  expect(publicLearningLesson(state)?.example).toBeUndefined();
+  const second = round.questions[1];
   learningLesson(state, round.id, 1, today, false);
+  expect(round.phase).toBe('lesson');
+  expect(publicLearningLesson(state)?.example?.id).toBe('ny4-fraction-kind-0');
+  expect(publicLearningLesson(state)?.example?.id).not.toBe(second);
   learningLesson(state, round.id, 1, today, true);
-  answerStudy(state, 4, round.id, 1, questionById(round.questions[1])!.answer, today);
+  expect(round.questions[1]).toBe(second);
+  expect(round).toMatchObject({phase:'answer',assisted:true});
+  answerStudy(state, 4, round.id, 1, questionById(second)!.answer, today);
   expect(state.adaptive!.evidence[round.questions[1]].assisted).toBe(true);
   expect(pilotQuestions(state, 4, 'math', today, 6)).not.toContain(exam.id);
 
@@ -81,6 +89,8 @@ it('round-trips the active example and preserves rewards, prior records and ever
   s.school='dunhua';
   p.coins=75; p.tickets=2; p.starTickets=3;
   startStudy(s,4,today,'resume-example','learn','math');
+  learningLesson(s,'resume-example',0,today);
+  expect(current(s)).toMatchObject({phase:'lesson',assisted:true});
   const before=structuredClone(family);
   expect(validateFamily(JSON.parse(JSON.stringify(family)))).toEqual(before);
   pauseStudy(s,'resume-example');
@@ -108,8 +118,10 @@ it('routes from percentage-place basics to regrouping and withdraws dependent it
   startStudy(state,4,today,'regrouping','learn','math');
   const round=current(state);
   expect(round.topic).toBe(compose.id);
-  expect(publicLearningLesson(state)?.example?.id).toBe(compose.guided!.example);
-  learningLesson(state,round.id,0,today,true);
+  const withHelp=structuredClone(state);
+  learningLesson(withHelp,round.id,0,today);
+  expect(publicLearningLesson(withHelp)?.example?.id).toBe(compose.guided!.example);
+  expect(round).toMatchObject({phase:'answer',assisted:false});
   for(let i=0;i<2;i++){
     answerStudy(state,4,round.id,i,questionById(round.questions[i])!.answer,today);
     nextStudy(state,round.id,i,today);
@@ -130,7 +142,7 @@ it('resumes a saved guided session without presenting a newly blocked dependency
   startStudy(state,4,today,'sharing','learn','math');
   const round=current(state);
   expect(round.topic).toBe(dependent.id);
-  learningLesson(state,round.id,0,today,true);
+  expect(round).toMatchObject({phase:'answer',assisted:false});
   answerStudy(state,4,round.id,0,questionById(round.questions[0])!.answer,today);
   nextStudy(state,round.id,0,today);
   pauseStudy(state,round.id);
@@ -182,10 +194,13 @@ it('offers the same introductory example again if the child leaves before trying
   const state=freshLearning();
   state.school='dunhua';
   startStudy(state,4,today,'early-exit','learn','math');
+  learningLesson(state,'early-exit',0,today);
   const sample=publicLearningLesson(state)?.example?.id;
   expect(sample).toBe('ny4-fraction-kind-0');
   pauseStudy(state,'early-exit',true,today);
   startStudy(state,4,today,'try-again','learn','math');
+  expect(publicLearningLesson(state)?.example).toBeUndefined();
+  learningLesson(state,'try-again',0,today);
   expect(publicLearningLesson(state)?.example?.id).toBe(sample);
 });
 
@@ -197,8 +212,10 @@ it('starts with the school’s taught decimal concept and keeps next-day retriev
   startStudy(state,4,today,'decimal-pilot','learn','math');
   const round=current(state);
   expect(round.topic).toBe(decimal);
-  expect(publicLearningLesson(state)?.example?.id).toBe('ny4-decimal-hundredths-0');
-  learningLesson(state,round.id,0,today,true);
+  const withHelp=structuredClone(state);
+  learningLesson(withHelp,round.id,0,today);
+  expect(publicLearningLesson(withHelp)?.example?.id).toBe('ny4-decimal-hundredths-0');
+  expect(round).toMatchObject({phase:'answer',assisted:false});
   for(let index=0;index<2;index++){
     const q=questionById(round.questions[index])!;
     expect(q.id.startsWith('ny4-decimal-hundredths-')).toBe(true);
@@ -231,7 +248,7 @@ it('removes a reserved review exam when a new miss invalidates its practice evid
   reportSchoolExposure(state,4,topic,'taught',today);
   startStudy(state,4,today,'learn-before-review','learn','math');
   const learn=current(state);
-  learningLesson(state,learn.id,0,today,true);
+  expect(learn).toMatchObject({phase:'answer',assisted:false});
   for(let index=0;index<3;index++){
     const q=questionById(learn.questions[index])!;
     answerStudy(state,4,learn.id,index,q.answer,today);
@@ -273,7 +290,7 @@ it('returns to a fresh foundation question in the same concept after a missed ap
   reportSchoolExposure(state,4,topic,'taught',today);
   startLearning(state,4,today,'recover-application','math',topic);
   const r=current(state);
-  learningLesson(state,r.id,0,today,true);
+  expect(r).toMatchObject({phase:'answer',assisted:false});
   const first=questionById(r.questions[0])!;
   answerStudy(state,4,r.id,0,first.answer,today);
   nextStudy(state,r.id,0,today);
@@ -282,7 +299,8 @@ it('returns to a fresh foundation question in the same concept after a missed ap
   answerStudy(state,4,r.id,1,(application.answer+1)%application.options.length,today);
   nextStudy(state,r.id,1,today);
   expect(publicLearningLesson(state)?.stage).toBe('foundation');
-  expect(r).toMatchObject({topic,phase:'lesson',answers:[true,false]});
+  expect(r).toMatchObject({topic,phase:'answer',assisted:false,answers:[true,false]});
+  expect(state.adaptive!.examples).toEqual({});
   expect(r.questions[2]).not.toBe(first.id);
   expect(r.questions).not.toContain(exam.id);
 });
