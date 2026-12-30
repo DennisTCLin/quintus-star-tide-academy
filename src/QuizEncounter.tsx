@@ -101,7 +101,7 @@ export default function QuizEncounter({ learningProgramme,run, xp, reduced, oldD
       </div>
       <div className={`duel-combatant side-0 ${motion?.kind === "hurt" && landing ? "duel-hit" : motion && motion.kind !== "hurt" ? "duel-casting" : ""} ${won ? "duel-victor" : ""} ${failed ? "quiz-monster-rest" : ""}`}>
         <div className="duel-summon-circle" aria-hidden="true" />
-        <div className="duel-body"><div className="duel-facing"><Sprite pet={run.companion} attacking={!!motion && motion.kind !== "hurt"} reduced={cosmeticReduced} nonce={motion?.nonce ?? 0} /></div></div>
+        <div className="duel-body"><Sprite pet={run.companion} attacking={!!motion && motion.kind !== "hurt"} reduced={cosmeticReduced} nonce={motion?.nonce ?? 0} /></div>
         {motion?.kind === "hurt" && landing && <div className="duel-reaction"><b className="duel-damage">−{allyDamage}</b>{!cosmeticReduced && <span className="duel-impact-ring" />}</div>}
       </div>
       <div className={`duel-combatant side-1 ${motion?.kind === "hurt" ? "duel-casting" : ""} ${species?.form === "warden" ? "quiz-warden" : ""} ${motion && motion.kind !== "hurt" && landing ? "duel-hit" : ""} ${hp === 0 ? "quiz-monster-rest" : ""}`}>
