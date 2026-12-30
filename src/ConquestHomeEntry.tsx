@@ -13,14 +13,27 @@ export type ConquestDestination = { tileId?: string; owned?: boolean; reports?: 
 type Props = { compact?: boolean; controller:SharedConquestController; account: string; player: PlayerId; name: string; onEnter: (destination: ConquestDestination) => void };
 export default function ConquestHomeEntry({ compact=false, controller, player, name, onEnter }: Props) {
   const state=controller.snapshot?.state, now=controller.now(), error=!!controller.error;
+  if (compact) {
+    // The harbor only needs a count. Defer sorting and naming the full map to its detail view.
+    const owned = state?.tiles.filter(tile => tile.owner === controller.snapshot?.me).length ?? 0;
+    const action = state && controller.connected && !error && !state.enrollment ? '選聯盟' : '進群島';
+    return <section className="conquest-primary-entry" aria-label="群島遠征">
+      <img src="/assets/navigation/conquest-fortress.v-c1549f292cd3.webp" width="72" height="72" alt="" />
+      <div>
+        <h2>群島遠征</h2>
+        <span>{error ? '暫時離線' : state ? <>
+          <span aria-hidden="true">⚑ {owned} · ⚡ {state.energy}</span>
+          <span className="sr-only">領地 {owned}，能量 {state.energy}</span>
+        </> : '…'}</span>
+      </div>
+      <button type="button" className="f-primary" onClick={() => onEnter({})} aria-label={`群島遠征，${action}`}>
+        <span aria-hidden="true">▶</span> {action}
+      </button>
+    </section>;
+  }
   const islands=(state ? islandDisplayTiles(state.tiles) : []).filter(t=>t.owner===controller.snapshot?.me).sort((a,b)=>(b.capturedAt??0)-(a.capturedAt??0))??[];
   const protectedCount = islands.filter(t => shieldActive(t, now)).length;
   const waitingCount = islands.filter(t => (t.shieldStartsAt ?? 0) > now).length;
-  if(compact)return <section className="conquest-primary-entry" aria-label="群島遠征">
-    <img src="/assets/navigation/conquest-fortress.v-c1549f292cd3.webp" width="72" height="72" alt="" />
-    <div><h2>群島遠征</h2><span>{error?'暫時離線':state?`⚑ ${islands.length} · ⚡ ${state.energy}`:'…'}</span></div>
-    <button className="f-primary" onClick={()=>onEnter({})} aria-label="群島遠征">▶ 出發</button>
-  </section>;
   return <section className="cq-home-entry" aria-labelledby="cq-home-title">
     <div className="cq-home-copy">
       <div className="cq-home-owner"><PlayerAvatar id={player} /><span>{name} 的征服航程{state?.enrollment && <small>{allianceById(state.enrollment.allianceId)?.name}</small>}</span></div>
