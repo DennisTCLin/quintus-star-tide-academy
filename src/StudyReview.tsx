@@ -47,6 +47,24 @@ export default function StudyReview({ lesson, session: r, question: q, grade, bu
   const heading = useRef<HTMLHeadingElement>(null);
   const key = `${r?.id}:${r?.index}:${r?.phase}`;
   useEffect(() => { setHeard(''); stopVoice(); heading.current?.focus(); resetFamilyScroll(); return stopVoice; }, [key]);
+  const feedback = useRef<HTMLDivElement>(null);
+  const motionKey = battle.motion?.key;
+  const previousMotion = useRef<string>();
+  useEffect(() => {
+    // Only a just-finished (or skipped) local animation should move the page.
+    const finished = previousMotion.current;
+    previousMotion.current = motionKey;
+    if (motionKey || !finished || finished !== `${r?.id}:${r?.index}` || !r?.settled) return;
+    const panel = feedback.current;
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    const nav = panel.closest('.family-app')?.querySelector(':scope > .family-nav');
+    const dockHeight = nav?.getBoundingClientRect().height ?? 0;
+    const below = rect.bottom - (window.innerHeight - dockHeight);
+    // Leave the beginning of a long explanation visible, even on short screens.
+    const distance = Math.min(below, rect.top - 8);
+    if (distance > 0) window.scrollBy({ top: Math.ceil(distance), behavior: 'instant' });
+  }, [motionKey, r?.id, r?.index, r?.settled]);
   const locked=busy||!online;
   const showSpeech=grade<=2||!lesson?.stage;
   const act=(type:string,extra:Record<string,unknown>={})=>onCommand(type,{sessionId:r!.id,...(type==='review-pause'||type==='review-finish'?{}:{index:r!.index}),...extra});
@@ -81,10 +99,12 @@ export default function StudyReview({ lesson, session: r, question: q, grade, bu
     </AnswerOption>)}</div>
     {!r.settled&&<div className="pilot-help">{r.mode==='learn'?<button disabled={locked} onClick={()=>{stopVoice();void act('learning-lesson',{done:false});}}>💡 教我</button>:<button disabled={locked||r.assisted} onClick={()=>void act('review-hint')}>💡 提示</button>}<span>♡ 不扣血 · 不計時</span></div>}
     {r.assisted&&!r.settled&&r.mode!=='learn'&&<p className="hint-box">{q.hint}</p>}
+    <div ref={feedback}>
     {r.settled&&<div className="answer-explanation" role="status"><div className="pilot-heading"><h2>{r.answers[r.index]?'✓ 答對了':'一起看解法'}</h2>{showSpeech&&<button aria-label="聽解法" onClick={()=>speak(q.explanation??'',onError,q.course==='english'?'en-US':'zh-TW')}>🔊 聽</button>}</div>
       {!r.answers[r.index]&&q.answer!==undefined&&<p>→ <ChoiceView choice={q.options[q.answer]} grade={grade} hideReadingHints={q.hideReadingHints}/></p>}
       <p>{q.explanation}</p>{q.target&&<ChoiceView choice={q.target} grade={grade}/>}</div>}
     {r.status==='complete'?<div className="pilot-next study-complete"><button className="f-primary" disabled={locked||!!battle.motion} onClick={()=>r.mode==='learn'&&lesson?.challengeReady&&r.course?onChallenge(r.course):onStart(r.mode==='learn'?'learn':'all',r.course)}>{r.mode==='learn'&&lesson?.challengeReady?'⚔ 出發挑戰':'▶ 繼續'}</button><button disabled={locked} onClick={onCourse}>🗺 換島</button></div>
       :r.settled&&<div className="pilot-next"><button className="f-primary" disabled={locked||!!battle.motion} onClick={()=>{stopVoice();void act('review-next');}}>▶ 下一步</button></div>}
+    </div>
   </>);
 }
